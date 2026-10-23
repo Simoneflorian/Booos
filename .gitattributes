@@ -1,0 +1,2 @@
+pc-diagnose/*.ps1 -text
+pc-diagnose/*.bat -text

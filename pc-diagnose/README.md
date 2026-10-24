@@ -60,3 +60,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\pc-diagnose.ps1
 ## Wie es weitergeht
 
 Den Bericht (oder nur die Zusammenfassung) an Claude zurückgeben. Daraus entsteht ein Maßnahmenplan mit Begründung und Rückgängig-Weg für jeden Schritt. Erst danach wird etwas geändert.
+
+---
+
+# Phase B: PC-Optimierung (nur mit Bestätigung)
+
+**`PC-Optimierung-starten.bat`** (am besten mit Rechtsklick → „Als Administrator ausführen“) prüft fünf bewährte, risikoarme Maßnahmen. Es zeigt zuerst nur an, was möglich wäre, und fragt danach **jede Maßnahme einzeln** ab. Ohne `j` ändert sich nichts.
+
+| Nr. | Maßnahme | Wann angeboten | Umkehrbar |
+|---|---|---|---|
+| 1 | Energieplan „Energiesparmodus“ → „Ausbalanciert“ | nur wenn Energiesparmodus aktiv | ja |
+| 2 | Ausgewählte Autostart-Programme deaktivieren (wie im Task-Manager) | du wählst die Nummern selbst | ja |
+| 3 | TRIM für SSDs einschalten und einmal ausführen | nur wenn TRIM aus ist und Windows auf einer SSD liegt | ja |
+| 4 | Temporäre Dateien löschen, die älter als 3 Tage sind | wenn vorhanden | **nein** |
+| 5 | Papierkorb leeren | wenn nicht leer | **nein** |
+
+Absicherung:
+- Vor der ersten Änderung wird ein **Wiederherstellungspunkt** angelegt (mit Adminrechten; Windows erlaubt höchstens einen pro 24 Stunden).
+- Jede umkehrbare Änderung landet in `Dokumente\PC-Optimierung\Rueckgaengig_<Datum>.json`. Rückgängig machen:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\pc-optimierung.ps1 -Rueckgaengig "<Pfad zur JSON-Datei>"
+  ```
+- Autostart-Einträge für Treiber und Sicherheit (Audio, Touchpad, Grafik, Defender …) werden mit *„besser aktiv lassen“* markiert.
+- `-NurVorschau` zeigt nur an, was möglich wäre, und beendet sich dann.
+
+**Bewusst nicht enthalten:** Registry-„Tuning“, das Abschalten von Defender, Windows Update oder Diensten und „Debloat“-Aktionen. Diese Eingriffe bringen kaum messbaren Nutzen und machen das System öfter instabil oder unsicher.
+
+Empfohlene Reihenfolge: **Diagnose → Bericht an Claude → Optimierung → Neustart → Diagnose noch einmal** (Vergleich vorher/nachher).

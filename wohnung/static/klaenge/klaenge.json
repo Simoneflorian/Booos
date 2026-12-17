@@ -1,0 +1,359 @@
+{
+ "aktenordner": {
+  "datei": "aktenordner.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.081
+ },
+ "apotheke": {
+  "datei": "apotheke.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.476
+ },
+ "bett": {
+  "datei": "bett.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 2.506
+ },
+ "buch": {
+  "datei": "buch.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.147
+ },
+ "fehler": {
+  "datei": "fehler.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.5,
+  "schleife": false,
+  "dauer": 1.093
+ },
+ "fernseher": {
+  "datei": "fernseher.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.578
+ },
+ "fernseher-rauschen": {
+  "datei": "fernseher-rauschen.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.2,
+  "schleife": true,
+  "dauer": 3.0
+ },
+ "fertig": {
+  "datei": "fertig.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.5,
+  "schleife": false,
+  "dauer": 1.951
+ },
+ "funkeln": {
+  "datei": "funkeln.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 1.499
+ },
+ "grundriss": {
+  "datei": "grundriss.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.5,
+  "schleife": false,
+  "dauer": 0.678
+ },
+ "herd": {
+  "datei": "herd.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.581
+ },
+ "hover": {
+  "datei": "hover.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.25,
+  "schleife": false,
+  "dauer": 0.321
+ },
+ "karten": {
+  "datei": "karten.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.603
+ },
+ "kassette-raus": {
+  "datei": "kassette-raus.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 0.436
+ },
+ "kassette-rein": {
+  "datei": "kassette-rein.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 0.963
+ },
+ "kassette-spult": {
+  "datei": "kassette-spult.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.25,
+  "schleife": true,
+  "dauer": 2.4
+ },
+ "kassettenturm": {
+  "datei": "kassettenturm.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 0.645
+ },
+ "klick": {
+  "datei": "klick.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.5,
+  "schleife": false,
+  "dauer": 0.268
+ },
+ "kuehlschrank": {
+  "datei": "kuehlschrank.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.517
+ },
+ "kuehlschrank-brummen": {
+  "datei": "kuehlschrank-brummen.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.25,
+  "schleife": true,
+  "dauer": 4.0
+ },
+ "lavalampe": {
+  "datei": "lavalampe.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.06
+ },
+ "musik-schleife": {
+  "datei": "musik-schleife.wav",
+  "kategorie": "musik",
+  "lautstaerke": 0.45,
+  "schleife": true,
+  "dauer": 20.87
+ },
+ "panel-auf": {
+  "datei": "panel-auf.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.55,
+  "schleife": false,
+  "dauer": 0.569
+ },
+ "panel-zu": {
+  "datei": "panel-zu.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.5,
+  "schleife": false,
+  "dauer": 0.574
+ },
+ "pfanne-bruzzeln": {
+  "datei": "pfanne-bruzzeln.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.35,
+  "schleife": true,
+  "dauer": 4.0
+ },
+ "pfanne-zisch": {
+  "datei": "pfanne-zisch.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 2.091
+ },
+ "plattenspieler": {
+  "datei": "plattenspieler.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.626
+ },
+ "quittungen": {
+  "datei": "quittungen.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 2.702
+ },
+ "raumton": {
+  "datei": "raumton.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.18,
+  "schleife": true,
+  "dauer": 6.0
+ },
+ "schreibmaschine": {
+  "datei": "schreibmaschine.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 2.521
+ },
+ "schritt-fliese-1": {
+  "datei": "schritt-fliese-1.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.692
+ },
+ "schritt-fliese-2": {
+  "datei": "schritt-fliese-2.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.754
+ },
+ "schritt-fliese-3": {
+  "datei": "schritt-fliese-3.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.736
+ },
+ "schritt-holz-1": {
+  "datei": "schritt-holz-1.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.428
+ },
+ "schritt-holz-2": {
+  "datei": "schritt-holz-2.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.411
+ },
+ "schritt-holz-3": {
+  "datei": "schritt-holz-3.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.422
+ },
+ "schritt-teppich-1": {
+  "datei": "schritt-teppich-1.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.415
+ },
+ "schritt-teppich-2": {
+  "datei": "schritt-teppich-2.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.406
+ },
+ "schritt-teppich-3": {
+  "datei": "schritt-teppich-3.wav",
+  "kategorie": "schritt",
+  "lautstaerke": 0.45,
+  "schleife": false,
+  "dauer": 0.413
+ },
+ "senden": {
+  "datei": "senden.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.55,
+  "schleife": false,
+  "dauer": 1.306
+ },
+ "telefon": {
+  "datei": "telefon.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 2.886
+ },
+ "telefon-klingeln": {
+  "datei": "telefon-klingeln.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.7,
+  "schleife": false,
+  "dauer": 2.457
+ },
+ "tipp-1": {
+  "datei": "tipp-1.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.18,
+  "schleife": false,
+  "dauer": 0.27
+ },
+ "tipp-2": {
+  "datei": "tipp-2.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.18,
+  "schleife": false,
+  "dauer": 0.263
+ },
+ "tipp-3": {
+  "datei": "tipp-3.wav",
+  "kategorie": "ui",
+  "lautstaerke": 0.18,
+  "schleife": false,
+  "dauer": 0.27
+ },
+ "traum-flaeche": {
+  "datei": "traum-flaeche.wav",
+  "kategorie": "musik",
+  "lautstaerke": 0.35,
+  "schleife": true,
+  "dauer": 8.0
+ },
+ "tropfen": {
+  "datei": "tropfen.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.4,
+  "schleife": false,
+  "dauer": 0.891
+ },
+ "tuer": {
+  "datei": "tuer.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 0.998
+ },
+ "vinyl-knistern": {
+  "datei": "vinyl-knistern.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.35,
+  "schleife": true,
+  "dauer": 4.0
+ },
+ "wecker-ticken": {
+  "datei": "wecker-ticken.wav",
+  "kategorie": "ambient",
+  "lautstaerke": 0.25,
+  "schleife": true,
+  "dauer": 2.0
+ },
+ "wuerfel": {
+  "datei": "wuerfel.wav",
+  "kategorie": "objekt",
+  "lautstaerke": 0.8,
+  "schleife": false,
+  "dauer": 1.04
+ }
+}

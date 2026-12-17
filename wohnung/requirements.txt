@@ -1,0 +1,3 @@
+# Laufzeit der Orangerie-Brücke (Python 3.9 oder neuer)
+flask>=3.0
+openpyxl>=3.1   # nur für den Excel-Export der Kassenbons

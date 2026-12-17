@@ -7,3 +7,11 @@ __pycache__/
 venv/
 *.xlsx
 uploads/
+
+# Orangerie (wohnung/): private lokale Einstellungen und Testreste
+wohnung/lokal.json
+.pytest_cache/
+
+# Orangerie: beiseitegelegte Dateien und ein eventuell lokal angelegter Arbeitsordner
+wohnung/_to_delete/
+wohnung/arbeitsordner/

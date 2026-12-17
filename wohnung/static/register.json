@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "hinweis": "Öffentliches Register: nur Namen und Bauanleitungen, niemals persönliche Inhalte. Lokale Pfade und Einstellungen gehören in lokal.json (wird nicht eingecheckt).",
+  "kassetten": {
+    "behoerden-assistent": {
+      "titel": "Behörden-Assistent",
+      "etikett": "AMT & ANTRAG",
+      "farbe": "#E0631A",
+      "art": "skill",
+      "skill": "behoerden-assistent",
+      "beschreibung": "Anträge, Fristen, Schreiben und Formulare. Nutzt deinen lokalen Skill gleichen Namens.",
+      "begruessung": "Der Ordner ist offen. Um welchen Antrag, welches Schreiben oder welche Frist geht es?",
+      "passt_zu": ["buero"],
+      "werkzeuge": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill"],
+      "ablage": true
+    },
+    "gesundheitsberater": {
+      "titel": "Gesundheitsberater",
+      "etikett": "GESUNDHEIT",
+      "farbe": "#FF7A5C",
+      "art": "skill",
+      "skill": "gesundheitsberater",
+      "beschreibung": "Vorsorge, Befunde, Ernährung, Arztsuche. Nutzt deinen lokalen Skill; Connectoren wie PubMed erst nach Freigabe in lokal.json (siehe README).",
+      "begruessung": "Die Hausapotheke ist auf. Check-in, Befund oder eine konkrete Frage?",
+      "passt_zu": ["gesundheit"],
+      "werkzeuge": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill"],
+      "ablage": true
+    },
+    "wissenschafts-deep-dive": {
+      "titel": "Wissenschafts-Deep-Dive",
+      "etikett": "TIEFENBOHRUNG",
+      "farbe": "#C24E1C",
+      "art": "skill",
+      "skill": "wissenschafts-deep-dive",
+      "beschreibung": "Kritische Tiefenanalyse von Theorien, Artikeln und Büchern. Eingabe etwa: „Labeling-Theorie (Howard Becker)“.",
+      "begruessung": "Welches Werk oder welche Theorie ziehen wir aus dem Regal? Am besten so: Titel (Autor:in, Jahr).",
+      "passt_zu": ["wissen"],
+      "werkzeuge": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill"],
+      "ablage": true
+    },
+    "quittungsscanner": {
+      "titel": "Quittungsscanner",
+      "etikett": "KASSENBONS",
+      "farbe": "#FFC233",
+      "art": "eingebaut",
+      "prompt": "kassetten/quittungsscanner.md",
+      "beschreibung": "Fotos oder PDFs von Kassenbons einlegen, Daten auslesen lassen und als Excel-Datei speichern (nutzt den Excel-Export des Quittungsscanners aus diesem Repo).",
+      "begruessung": "Leg Kassenbons in den Karton (Büroklammer unten), dann lese ich sie aus.",
+      "passt_zu": ["buero", "geld"],
+      "werkzeuge": ["Read", "Glob", "Grep"],
+      "ablage": true,
+      "excel": true
+    },
+    "rezept-regelwerk": {
+      "titel": "Rezept-Regelwerk",
+      "etikett": "REZEPT-REGELWERK",
+      "farbe": "#F57C1F",
+      "art": "eingebaut",
+      "prompt": "kassetten/rezept-regelwerk.md",
+      "beschreibung": "Rezepte nach festen Regeln: Baukasten, Geschmacksgleichgewicht, Grundverhältnisse, Saison, Restelogik – mit Regel-Check.",
+      "begruessung": "Pfanne ist heiß. Was ist da, für wie viele, wie viel Zeit?",
+      "passt_zu": ["kueche"],
+      "werkzeuge": ["Read", "WebSearch"],
+      "ablage": false
+    },
+    "vorratskammer": {
+      "titel": "Vorratskammer",
+      "etikett": "VORRAT & EINKAUF",
+      "farbe": "#FFB870",
+      "art": "eingebaut",
+      "prompt": "kassetten/vorratskammer.md",
+      "beschreibung": "Vorräte führen, Haltbarkeiten im Blick, Einkaufsliste nach Abteilungen, Resteideen.",
+      "begruessung": "Kühlschranktür auf. Was ist neu reingekommen, was muss weg?",
+      "passt_zu": ["kueche"],
+      "werkzeuge": ["Read"],
+      "ablage": true
+    },
+    "magic-werkstatt": {
+      "titel": "Magic-Werkstatt",
+      "etikett": "MAGIC-WERKSTATT",
+      "farbe": "#A94428",
+      "art": "eingebaut",
+      "prompt": "kassetten/magic-werkstatt.md",
+      "beschreibung": "Deckbau, Manakurve, Synergien, Regelfragen und Draft-Hilfe für Magic: The Gathering.",
+      "begruessung": "Karten liegen auf dem Tisch. Welches Format, welche Idee, welches Budget?",
+      "passt_zu": ["spiel"],
+      "werkzeuge": ["Read", "WebSearch", "WebFetch"],
+      "ablage": true,
+      "wuerfel": true
+    },
+    "dnd-spielleitung": {
+      "titel": "D&D-Spielleitung",
+      "etikett": "D&D-SPIELLEITUNG",
+      "farbe": "#8E4A26",
+      "art": "eingebaut",
+      "prompt": "kassetten/dnd-spielleitung.md",
+      "beschreibung": "Abenteuer, Begegnungen, NSCs, Orte und Beute für Dungeons & Dragons. Würfel liegen bereit.",
+      "begruessung": "Die Karte ist ausgerollt. Neue Runde vorbereiten oder mitten im Abenteuer?",
+      "passt_zu": ["spiel"],
+      "werkzeuge": ["Read", "WebSearch"],
+      "ablage": true,
+      "wuerfel": true
+    },
+    "schreibstube": {
+      "titel": "Schreibstube",
+      "etikett": "SCHREIBSTUBE",
+      "farbe": "#B8692E",
+      "art": "eingebaut",
+      "prompt": "kassetten/schreibstube.md",
+      "beschreibung": "Briefe, E-Mails, Texte entwerfen und gegenlesen, Tonfall anpassen.",
+      "begruessung": "Frisches Blatt eingespannt. Was soll aufs Papier, an wen, in welchem Ton?",
+      "passt_zu": ["buero"],
+      "werkzeuge": ["Read"],
+      "ablage": true
+    },
+    "plattenkiste": {
+      "titel": "Plattenkiste",
+      "etikett": "PLATTENKISTE",
+      "farbe": "#FF9A3C",
+      "art": "eingebaut",
+      "prompt": "kassetten/plattenkiste.md",
+      "beschreibung": "Musik nach Stimmung, Plattenkunde, Playlist-Ideen. Der Plattenspieler spielt dabei.",
+      "begruessung": "Nadel liegt auf. Wonach klingt dein Abend?",
+      "passt_zu": ["musik"],
+      "werkzeuge": ["WebSearch"],
+      "ablage": false
+    },
+    "erklaerfernsehen": {
+      "titel": "Erklärfernsehen",
+      "etikett": "ERKLÄRFERNSEHEN",
+      "farbe": "#E0631A",
+      "art": "eingebaut",
+      "prompt": "kassetten/erklaerfernsehen.md",
+      "beschreibung": "Erklärt jedes Thema einfach, mit Bildern im Kopf und Quellen, wie eine Wissenschaftssendung.",
+      "begruessung": "Bild ist da. Was soll ich dir erklären?",
+      "passt_zu": ["wissen"],
+      "werkzeuge": ["WebSearch", "WebFetch"],
+      "ablage": false
+    },
+    "gespraech": {
+      "titel": "Gesprächspartner",
+      "etikett": "AM APPARAT",
+      "farbe": "#FFD8A8",
+      "art": "eingebaut",
+      "prompt": "kassetten/gespraech.md",
+      "beschreibung": "Freies Gespräch und Ideen-Sparring, kurz und direkt wie am Telefon.",
+      "begruessung": "Hallo? Ich höre.",
+      "passt_zu": ["kommunikation"],
+      "werkzeuge": ["WebSearch"],
+      "ablage": false
+    },
+    "tagesrueckblick": {
+      "titel": "Tagesrückblick",
+      "etikett": "GUTE NACHT",
+      "farbe": "#6B3218",
+      "art": "eingebaut",
+      "prompt": "kassetten/tagesrueckblick.md",
+      "beschreibung": "Abends Gedanken sortieren: Was war gut, was hat Kraft gekostet, was ist morgen wichtig.",
+      "begruessung": "Decke bis zum Kinn. Wie war dein Tag?",
+      "passt_zu": ["ruhe"],
+      "werkzeuge": [],
+      "ablage": false
+    }
+  },
+  "objekte": {
+    "aktenordner": {
+      "titel": "Aktenordner",
+      "raum": "arbeitszimmer",
+      "thema": "buero",
+      "kassette": "behoerden-assistent",
+      "klang": "aktenordner",
+      "lautmalerei": "KLACK!",
+      "grundverhalten": "Du bist ein ordentlicher Aktenordner: Du hilfst, Unterlagen, Briefe und Fristen zu sortieren."
+    },
+    "schuhkarton": {
+      "titel": "Schuhkarton voller Kassenbons",
+      "raum": "arbeitszimmer",
+      "thema": "geld",
+      "kassette": "quittungsscanner",
+      "klang": "quittungen",
+      "lautmalerei": "KA-CHING!",
+      "grundverhalten": "Du hilfst beim Überblick über Ausgaben, Belege und Haushaltsbuch."
+    },
+    "schreibmaschine": {
+      "titel": "Schreibmaschine",
+      "raum": "arbeitszimmer",
+      "thema": "buero",
+      "kassette": "schreibstube",
+      "klang": "schreibmaschine",
+      "lautmalerei": "KLACKKLACK – DING!",
+      "grundverhalten": "Du bist eine Schreibmaschine mit Gefühl für Sprache und hilfst beim Formulieren."
+    },
+    "spieltisch": {
+      "titel": "Spieltisch",
+      "raum": "wohnzimmer",
+      "thema": "spiel",
+      "kassette": "magic-werkstatt",
+      "klang": "wuerfel",
+      "lautmalerei": "KLACKERDIKLACK!",
+      "grundverhalten": "Du bist ein Spieltisch und hilfst bei Brett-, Karten- und Rollenspielen aller Art."
+    },
+    "buecherregal": {
+      "titel": "Bücherregal & Kugelsessel",
+      "raum": "wohnzimmer",
+      "thema": "wissen",
+      "kassette": "wissenschafts-deep-dive",
+      "klang": "buch",
+      "lautmalerei": "BLÄTTER!",
+      "grundverhalten": "Du bist ein belesenes Bücherregal und hilfst, Texte und Ideen zu verstehen."
+    },
+    "plattenspieler": {
+      "titel": "Plattenspieler",
+      "raum": "wohnzimmer",
+      "thema": "musik",
+      "kassette": "plattenkiste",
+      "klang": "plattenspieler",
+      "lautmalerei": "KRZZZ…",
+      "grundverhalten": "Du bist ein Plattenspieler voller Musikwissen."
+    },
+    "fernseher": {
+      "titel": "Röhrenfernseher",
+      "raum": "wohnzimmer",
+      "thema": "wissen",
+      "kassette": "erklaerfernsehen",
+      "klang": "fernseher",
+      "lautmalerei": "BZZZT!",
+      "grundverhalten": "Du bist ein Fernseher, der die Welt einfach erklärt."
+    },
+    "telefon": {
+      "titel": "Wählscheibentelefon",
+      "raum": "wohnzimmer",
+      "thema": "kommunikation",
+      "kassette": "gespraech",
+      "klang": "telefon",
+      "lautmalerei": "RRRING!",
+      "grundverhalten": "Du bist am anderen Ende der Leitung: ein aufmerksamer Gesprächspartner."
+    },
+    "lavalampe": {
+      "titel": "Lavalampe",
+      "raum": "wohnzimmer",
+      "thema": "ideen",
+      "kassette": null,
+      "klang": "lavalampe",
+      "lautmalerei": "BLUBB!",
+      "grundverhalten": "Du bist die Lavalampe der Geistesblitze: Du sprudelst Ideen, verbindest Ungewöhnliches und hilfst beim Brainstorming. Erst viele Ideen, dann die drei stärksten mit Begründung."
+    },
+    "herd": {
+      "titel": "Herd mit Pfanne",
+      "raum": "kueche",
+      "thema": "kueche",
+      "kassette": "rezept-regelwerk",
+      "klang": "pfanne-zisch",
+      "lautmalerei": "ZISCH!",
+      "grundverhalten": "Du bist eine erfahrene Pfanne und hilfst beim Kochen."
+    },
+    "kuehlschrank": {
+      "titel": "Kühlschrank",
+      "raum": "kueche",
+      "thema": "kueche",
+      "kassette": "vorratskammer",
+      "klang": "kuehlschrank",
+      "lautmalerei": "PLOPP!",
+      "grundverhalten": "Du bist ein Kühlschrank mit gutem Gedächtnis für Vorräte."
+    },
+    "apotheke": {
+      "titel": "Hausapotheke",
+      "raum": "bad",
+      "thema": "gesundheit",
+      "kassette": "gesundheitsberater",
+      "klang": "apotheke",
+      "lautmalerei": "KLAPPER!",
+      "grundverhalten": "Du bist eine Hausapotheke: Du erklärst Gesundheitsthemen allgemein verständlich, stellst keine Diagnosen und verweist bei Beschwerden an Ärzt:innen."
+    },
+    "bett": {
+      "titel": "Bett",
+      "raum": "schlafzimmer",
+      "thema": "ruhe",
+      "kassette": "tagesrueckblick",
+      "klang": "bett",
+      "lautmalerei": "RASCHEL…",
+      "grundverhalten": "Du bist ein gemütliches Bett: ruhig, freundlich, kurz angebunden."
+    },
+    "wecker": {
+      "titel": "Wecker",
+      "raum": "schlafzimmer",
+      "thema": "planung",
+      "kassette": null,
+      "klang": "wecker-ticken",
+      "lautmalerei": "TICK-TACK",
+      "grundverhalten": "Du bist der Wecker auf dem Nachttisch und hilfst beim Planen von Tag und Woche: Zeitblöcke, Prioritäten, Puffer. Wenn in Claude Code ein Kalender-Connector eingerichtet ist, darfst du ihn lesen."
+    }
+  }
+}

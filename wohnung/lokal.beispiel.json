@@ -1,0 +1,19 @@
+{
+  "_hinweis": "Kopiere diese Datei nach lokal.json und passe sie an. lokal.json wird nie eingecheckt. Schlüssel mit _ werden ignoriert.",
+  "port": 8770,
+  "claude_pfad": null,
+  "arbeitsordner": "~/.orangerie/arbeitsordner",
+  "skills": {
+    "_beispiel": "behoerden-assistent: Pfad zum Skill-Ordner oder zur SKILL.md, nur nötig, wenn er nicht automatisch gefunden wird"
+  },
+  "kassetten": {
+    "_beispiel": {
+      "effort": "high",
+      "werkzeuge_extra": ["mcp__notion"],
+      "verboten": ["Bash", "Edit", "Write", "NotebookEdit"]
+    }
+  },
+  "berechtigungsmodus": "dontAsk",
+  "verboten": ["Bash", "Edit", "Write", "NotebookEdit"],
+  "max_minuten": 20
+}

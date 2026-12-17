@@ -32,6 +32,15 @@
     <button id="knopf-hilfe" class="hud-knopf" title="Hilfe (H)" aria-label="Hilfe">?</button>
   </nav>
   <div id="modus" class="modus" role="status"></div>
+  <div id="plattenschild" class="plattenschild" hidden>
+    <button id="platte-titel" class="platte-titel" type="button" title="Plattenkiste öffnen (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/><path class="rille" d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/></svg>
+      <span id="platte-name" aria-live="polite"></span>
+    </button>
+    <button id="platte-weiter" class="platte-weiter" type="button" title="Nächstes Stück (N)" aria-label="Nächstes Stück">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l8 6-8 6z M13 6l6 6-6 6z"/><path d="M20 6v12"/></svg>
+    </button>
+  </div>
   <div id="schild" class="schwebeschild" hidden></div>
 </div>
 

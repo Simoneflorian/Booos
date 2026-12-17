@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { Welt, AUGENHOEHE, geraet } from './welt.js';
 import { Steuerung } from './steuerung.js';
 import { Klang } from './klang.js';
+import { Musik } from './musik.js';
 import { bruecke } from './bruecke.js';
 import { demoAntwort } from './demo.js';
 import { Speicher } from './speicher.js';
 import { Panel } from './panel.js';
-import { $, el, Titel, Hud, Overlay, kassettenKiste, leerkassette, turmUebersicht, grundriss, hilfe } from './ui.js';
+import { $, el, Titel, Hud, Overlay, kassettenKiste, leerkassette, turmUebersicht, grundriss, hilfe, plattenkiste } from './ui.js';
 import { steckeKassette, leuchte } from './objekte.js';
 import { RAEUME } from './wohnung.js';
 
@@ -73,6 +74,8 @@ async function start() {
   const klang = new Klang();
   titel.status('Stimme Klänge …');
   const klaengeFertig = klang.laden((p) => titel.fortschritt(0.1 + p * 0.55)).catch((e) => console.warn(e));
+  const musik = new Musik(klang, null);
+  const musikFertig = musik.laden();
   const statusFertig = bruecke.status();
 
   await naechstesBild();
@@ -81,6 +84,7 @@ async function start() {
   const leinwand = $('leinwand');
   const welt = new Welt(leinwand, register);
   const speicher = new Speicher(register);
+  musik.speicher = speicher;
   titel.fortschritt(0.75);
 
   // Schächte mit der gespeicherten Belegung füllen
@@ -132,8 +136,29 @@ async function start() {
     $('knopf-musik').setAttribute('aria-pressed', String(an));
     zustand('plattenspieler').musik = an;
     if (an) klang.spiele('plattenspieler', ORT.plattenspieler);
+    if (klang.bereit) musik.setzeAn(an);
     return an;
   }
+  /** Nächstes Stück (schaltet die Musik bei Bedarf ein). */
+  function musikWeiter() {
+    if (!musik.verfuegbar) return;
+    if (!musikAn) { setzeMusik(true); return; }
+    klang.spiele('plattenspieler', { ...ORT.plattenspieler, lautstaerke: 0.6 });
+    musik.weiter();
+  }
+  function zeigePlattenkiste() {
+    if (!musik.verfuegbar) return;
+    overlay.oeffnen('Plattenkiste', plattenkiste({
+      musik,
+      beiWahl: (id) => {
+        overlay.schliessen();
+        if (!musikAn) { musikAn = true; speicher.einstellung('musik', true); $('knopf-musik').setAttribute('aria-pressed', 'true'); zustand('plattenspieler').musik = true; }
+        klang.spiele('plattenspieler', { ...ORT.plattenspieler, lautstaerke: 0.6 });
+        musik.spiele(id);
+      },
+    }));
+  }
+  musik.beiWechsel((art, stueck) => hud.platte(stueck, art));
   setzeTon(tonAn);
   zustand('plattenspieler').musik = musikAn;
   $('knopf-musik').setAttribute('aria-pressed', String(musikAn));
@@ -149,6 +174,8 @@ async function start() {
         klang.spiele('wuerfel', { pos: welt.objekte.get('spieltisch').blick, raum: 'wohnzimmer' });
       },
       musik: (an) => (an === undefined ? musikAn : setzeMusik(an)),
+      musikWeiter: () => musikWeiter(),
+      plattenkiste: () => zeigePlattenkiste(),
       geschlossen: (id) => {
         if (id) zustand(id).aktiv = false;
         if (aktivesObjekt === id) aktivesObjekt = null;
@@ -394,6 +421,8 @@ async function start() {
   $('knopf-grundriss').addEventListener('click', zeigeGrundriss);
   $('knopf-kassetten').addEventListener('click', () => { klang.spiele('kassettenturm', { lautstaerke: 0.6 }); zeigeTurm(); });
   $('knopf-musik').addEventListener('click', () => setzeMusik(!musikAn));
+  $('platte-weiter').addEventListener('click', musikWeiter);
+  $('platte-titel').addEventListener('click', () => (overlay.offen ? overlay.schliessen() : zeigePlattenkiste()));
   $('knopf-ton').addEventListener('click', () => setzeTon(!tonAn));
   $('knopf-hilfe').addEventListener('click', zeigeHilfe);
   window.addEventListener('keydown', (e) => {
@@ -409,6 +438,8 @@ async function start() {
     if (e.code === 'KeyM') { overlay.offen ? overlay.schliessen() : zeigeGrundriss(); }
     else if (e.code === 'KeyK') { overlay.offen ? overlay.schliessen() : zeigeTurm(); }
     else if (e.code === 'KeyH' || e.key === '?') { overlay.offen ? overlay.schliessen() : zeigeHilfe(); }
+    else if (e.code === 'KeyN') musikWeiter();
+    else if (e.code === 'KeyP') { overlay.offen ? overlay.schliessen() : zeigePlattenkiste(); }
   });
   window.addEventListener('resize', () => { welt.groesse(); panelVersatz(); });
 
@@ -438,7 +469,9 @@ async function start() {
       klang.schleife('raumton', 'raumton', an);
       klang.schleife('kuehlschrank', 'kuehlschrank-brummen', an, ORT.kuehlschrank);
       klang.schleife('wecker', 'wecker-ticken', an, ORT.wecker);
-      klang.schleife('musik', 'musik-schleife', an && musikAn, { ...ORT.plattenspieler, bus: 'musik', lautstaerke: 0.9 });
+      // Ohne Musikstücke (musik/musik.json fehlt) spielt die kurze Lounge-Schleife am Plattenspieler
+      klang.schleife('musik', 'musik-schleife', an && musikAn && !musik.verfuegbar, { ...ORT.plattenspieler, bus: 'musik', lautstaerke: 0.9 });
+      musik.ducken(traum > 0.3 ? 0.35 : 1);
       klang.schleife('knistern', 'vinyl-knistern', an && musikAn, { ...ORT.plattenspieler, lautstaerke: 0.5 });
       klang.schleife('pfanne', 'pfanne-bruzzeln', an && zustand('herd').aktiv, ORT.herd);
       klang.schleife('rauschen', 'fernseher-rauschen', an && zustand('fernseher').denkt, ORT.fernseher);
@@ -452,7 +485,7 @@ async function start() {
     }
   });
 
-  window.orangerie = { welt, steuerung, panel, speicher, klang, geheZuObjekt, einlegen, THREE };
+  window.orangerie = { welt, steuerung, panel, speicher, klang, musik, geheZuObjekt, einlegen, THREE };
 
   // ---------------------------------------------------------------- Eintreten
   await klaengeFertig;
@@ -500,9 +533,11 @@ async function start() {
     ? 'Bereit. Claude Code ist verbunden.'
     : `Bereit. ${zeigeModus().text}.`);
   steuerung.setze(-2.4, 5.2, 0, -0.05);
+  await musikFertig;
   titel.bereit(() => {
     klang.starten();
     klang.setzeAn(tonAn);
+    if (musikAn) musik.setzeAn(true);
     eintreten(true);
   });
 }

@@ -134,6 +134,23 @@ export class Hud {
     s.style.top = `${Math.max(70, y - 12)}px`;
   }
 
+  /** Plattenschild unten rechts: zeigt das laufende Stück (oder blendet sich aus). */
+  platte(stueck, zustand) {
+    const schild = $('plattenschild');
+    if (!schild) return;
+    if (!stueck && zustand !== 'laedt' && zustand !== 'pause') { schild.hidden = true; return; }
+    schild.hidden = false;
+    const name = zustand === 'laedt' ? 'Platte wird aufgelegt …' : zustand === 'pause' ? 'Gleich kommt die nächste Platte …' : stueck.titel;
+    const span = $('platte-name');
+    if (span.textContent !== name) {
+      span.textContent = name;
+      schild.classList.remove('neu');
+      void schild.offsetWidth;
+      schild.classList.add('neu');
+    }
+    schild.classList.toggle('laeuft', zustand === 'wechsel');
+  }
+
   lautmalerei(text, x, y) {
     if (!text) return;
     const e = el('div', { class: 'lautmalerei', text });
@@ -365,6 +382,28 @@ export function grundriss({ objekte, speicher, position, gier, beiRaum, beiObjek
 }
 
 // ------------------------------------------------------------------ Hilfe
+// ------------------------------------------------------------------ Plattenkiste
+const HUELLEN = ['var(--kuerbis)', 'var(--rost)', 'var(--zimt)', 'var(--koralle)', 'var(--mandarine)', 'var(--terrakotta)', 'var(--honig)'];
+
+/** Auswahl der Musikstücke. opt: musik (Musik-Instanz), beiWahl(id) */
+export function plattenkiste({ musik, beiWahl }) {
+  const jetzt = musik.jetzt?.id;
+  const minuten = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const karten = musik.stuecke.map((st, i) => el('button', {
+    class: `platte-karte${st.id === jetzt ? ' laeuft' : ''}`, type: 'button', style: `--farbe: ${HUELLEN[i % HUELLEN.length]}`,
+    'aria-label': `${st.titel} auflegen`, onclick: () => beiWahl(st.id),
+  },
+  el('div', { class: 'huelle', 'aria-hidden': 'true' }, el('span', { text: st.titel })),
+  el('div', { class: 'text' },
+    el('strong', { text: st.titel }),
+    el('span', { text: st.beschreibung || '' }),
+    el('small', { text: `${minuten(st.dauer || 0)}${st.id === jetzt ? ' · läuft gerade' : ''}` }))));
+  return el('div', {},
+    el('p', { text: 'Der Plattenspieler legt die Stücke von selbst nacheinander auf, in gemischter Reihenfolge. Hier legst du eins direkt auf. Weiterschalten geht auch mit dem Knopf unten rechts oder der Taste N.' }),
+    el('div', { class: 'plattenkiste' }, ...karten),
+    el('p', { class: 'hinweis', text: 'Eigene Kompositionen im Geist alter Rätsel-Abenteuer (Akkordeon, Walzer, Pizzicato) mit einer Prise 70er – komplett aus Code synthetisiert.' }));
+}
+
 export function hilfe({ modusText }) {
   const taste = (t, beschreibung) => [el('span', {}, ...t.split(' ').map((x) => el('kbd', { text: x }))), el('span', { text: beschreibung })];
   return el('div', {},
@@ -377,6 +416,9 @@ export function hilfe({ modusText }) {
       ...taste('Mausrad', 'kleine Schritte vor und zurück'),
       ...taste('M', 'Grundriss und Schnellreise'),
       ...taste('K', 'Kassettenkiste: alle Schächte belegen'),
+      ...taste('N', 'nächstes Musikstück'),
+      ...taste('P', 'Plattenkiste: ein Stück auswählen'),
+      ...taste('B', 'Brettspiele am Spieltisch'),
       ...taste('Esc', 'Panel oder Karte schließen, aus dem Bett aufstehen'),
     ),
     el('h3', { text: 'Kassetten und Schächte' }),

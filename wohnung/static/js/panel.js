@@ -23,7 +23,7 @@ export class Panel {
   /**
    * verbindung: { modus: 'claude'|'demo', grund, chat(nutzlast, signal), ablage(datei, ziel), excel(belege), stopp(id) }
    * r (Rückrufe): zustand(objektId, teil), kassetteWaehlen(objektId), wuerfeln(seiten, ergebnis), musik(an?) -> bool,
-   *               geschlossen(objektId), tippen()
+   *               musikWeiter(), plattenkiste(), brettspiele(), geschlossen(objektId), tippen()
    */
   constructor({ speicher, klang, verbindung, rueckrufe }) {
     this.speicher = speicher;
@@ -202,6 +202,10 @@ export class Panel {
           e.currentTarget.textContent = jetzt ? '⏸ Platte anhalten' : '▶ Platte auflegen';
         },
       }, an ? '⏸ Platte anhalten' : '▶ Platte auflegen'));
+      if (this.r.musikWeiter) {
+        knoepfe.push(el('button', { class: 'knopf', type: 'button', title: 'Nächstes Stück (N)', onclick: () => this.r.musikWeiter() }, '⏭ Nächste Platte'));
+        knoepfe.push(el('button', { class: 'knopf', type: 'button', title: 'Plattenkiste (P)', onclick: () => this.r.plattenkiste() }, '💿 Plattenkiste'));
+      }
     }
     knoepfe.push(el('button', {
       class: 'knopf', type: 'button', title: 'Verlauf dieses Gesprächs löschen und neu anfangen',

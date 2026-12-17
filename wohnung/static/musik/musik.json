@@ -1,0 +1,47 @@
+{
+ "hinweis": "Eigene Kompositionen, synthetisch erzeugt mit werkzeuge/musik.py.",
+ "stuecke": [
+  {
+   "id": "raetselstunde",
+   "titel": "Rätselstunde",
+   "datei": "raetselstunde.mp3",
+   "beschreibung": "Akkordeon, Pizzicato und tickende Holzblöcke – zum Grübeln.",
+   "dauer": 102.1
+  },
+  {
+   "id": "kuerbiswalzer",
+   "titel": "Walzer der Kürbislaternen",
+   "datei": "kuerbiswalzer.mp3",
+   "beschreibung": "Musette-Walzer mit Tuba, Geige und Glockenspiel.",
+   "dauer": 87.2
+  },
+  {
+   "id": "nebelkanal",
+   "titel": "Nebel über dem Kanal",
+   "datei": "nebelkanal.mp3",
+   "beschreibung": "Langsames Klavier, eine Geige, später das Akkordeon.",
+   "dauer": 106.7
+  },
+  {
+   "id": "spurkeller",
+   "titel": "Die Spur führt in den Keller",
+   "datei": "spurkeller.mp3",
+   "beschreibung": "Schleichende Klarinette, Pizzicato und ein Tango-Akkordeon.",
+   "dauer": 94.9
+  },
+  {
+   "id": "cafesafran",
+   "titel": "Café Safran",
+   "datei": "cafesafran.mp3",
+   "beschreibung": "Schneller Musette-Walzer mit Gitarre und Kontrabass.",
+   "dauer": 73.6
+  },
+  {
+   "id": "sternwarte",
+   "titel": "Sternwarte 1973",
+   "datei": "sternwarte.mp3",
+   "beschreibung": "Vibraphon, E-Piano und String-Machine, dazu das Akkordeon.",
+   "dauer": 111.4
+  }
+ ]
+}

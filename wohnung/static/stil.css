@@ -342,3 +342,59 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tippblase strong { display: block; font-family: var(--comic); font-weight: 400; letter-spacing: 0.05em; font-size: 1.2rem; color: var(--rost); }
 .tippblase kbd { font-family: var(--comic); background: var(--creme); border: 2px solid var(--tinte); border-radius: 6px; padding: 0 0.35em; }
 .tippblase.weg { opacity: 0; transform: translateX(-50%) translateY(20px); }
+
+/* ------------------------------------------------------------ Plattenschild und Plattenkiste */
+.plattenschild {
+  position: absolute; right: 14px; bottom: calc(14px + var(--sicher-unten)); display: flex; align-items: stretch; pointer-events: auto;
+  background: var(--papier); border: 2px solid var(--tinte); border-radius: 999px; box-shadow: 2px 2px 0 var(--tinte); overflow: hidden;
+}
+.plattenschild button { appearance: none; border: 0; background: transparent; color: var(--tinte); cursor: pointer; font: inherit; margin: 0; }
+.platte-titel {
+  display: flex; align-items: center; gap: 0.45em; padding: 0.25em 0.75em 0.25em 0.4em; font-size: 0.85rem; font-weight: 700;
+  max-width: min(46vw, 300px);
+}
+.platte-titel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.platte-titel svg { width: 22px; height: 22px; flex: none; }
+.platte-titel svg circle:first-child { fill: var(--tinte); }
+.platte-titel svg circle:nth-child(2) { fill: var(--kuerbis); }
+.platte-titel svg .rille { fill: none; stroke: var(--sand); stroke-width: 1.3; stroke-linecap: round; }
+.plattenschild.laeuft .platte-titel svg { animation: platteDreh 1.8s linear infinite; }
+.platte-weiter { border-left: 2px solid var(--tinte) !important; padding: 0 0.6em; display: grid; place-items: center; background: var(--safran) !important; }
+.platte-weiter svg { width: 18px; height: 18px; fill: var(--tinte); stroke: var(--tinte); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.platte-titel:hover { background: var(--pfirsich); }
+.platte-weiter:hover { background: var(--mandarine) !important; }
+.platte-titel:focus-visible, .platte-weiter:focus-visible { outline: 3px dashed var(--tinte); outline-offset: -4px; }
+.plattenschild.neu { animation: schildHuepf 0.5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes platteDreh { to { transform: rotate(360deg); } }
+@keyframes schildHuepf { 0% { transform: scale(0.82) rotate(-3deg); } 100% { transform: none; } }
+
+.plattenkiste { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 12px 0; }
+.platte-karte {
+  appearance: none; text-align: left; border: var(--linie); border-radius: 14px; background: var(--papier); box-shadow: var(--schatten-klein);
+  padding: 0; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; font: inherit; color: var(--tinte);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.platte-karte:hover { transform: translate(-1px, -1px); box-shadow: var(--schatten); }
+.platte-karte:active { transform: translate(2px, 2px); box-shadow: none; }
+.platte-karte .huelle {
+  aspect-ratio: 1.7; position: relative; border-bottom: var(--linie); overflow: hidden;
+  background-color: var(--farbe); background-image: radial-gradient(rgba(43, 19, 9, 0.2) 1.2px, transparent 1.7px); background-size: 7px 7px;
+}
+.platte-karte .huelle::before {
+  content: ""; position: absolute; width: 74%; aspect-ratio: 1; right: -22%; top: 50%; transform: translateY(-50%); border-radius: 50%;
+  background: radial-gradient(circle, var(--safran) 0 15%, var(--tinte) 16% 19%, #3d1b0c 20% 30%, var(--tinte) 31% 44%, #3d1b0c 45% 46%, var(--tinte) 47% 100%);
+  border: 3px solid var(--tinte);
+}
+.platte-karte.laeuft .huelle::before { animation: platteDreh 2.4s linear infinite; }
+.platte-karte .huelle span {
+  position: absolute; left: 10px; top: 9px; max-width: 58%; font-family: var(--titel); font-size: 1.15rem; line-height: 1.05;
+  color: var(--creme); text-shadow: 2px 2px 0 var(--tinte);
+}
+.platte-karte .text { padding: 8px 10px 10px; font-size: 0.84rem; line-height: 1.3; display: flex; flex-direction: column; gap: 2px; }
+.platte-karte .text strong { font-size: 0.98rem; }
+.platte-karte .text small { color: var(--zimt); font-weight: 700; }
+.platte-karte.laeuft { background: var(--safran); }
+@media (max-width: 560px) {
+  .plattenschild { bottom: calc(52px + var(--sicher-unten)); right: 10px; }
+  .platte-titel { max-width: 52vw; }
+}

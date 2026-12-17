@@ -18,6 +18,10 @@ Zuletzt aktualisiert: 17.12.2026
 - `start.sh` unter Linux: legt `.venv` an, installiert, startet.
 - Alle Schalter der Brücke vom echten Claude Code 2.1.351 akzeptiert (Prüfung ohne Modellaufruf).
 
+## Demo-Fassung auf claude.ai
+
+Privates Artifact (nur für den Besitzer sichtbar), läuft im Demo-Modus ohne Brücke. Gebaut aus `static/` ohne `vendor/`, `schriften/` und `kassetten/`; im `index.html` zeigt die Import-Map auf jsDelivr (`three@0.187.0`, byte-gleich mit `vendor/three`), die Schriften kommen per Google-Fonts-Stylesheet, `@font-face` in `stil.css` entfällt, `viewport-fit=cover` entfällt.
+
 ## Offen
 
 - Erster **echter** Lauf mit Claude Code steht aus (Antwortformat, Skills, Sitzungsfortsetzung). Test: Telefon, „Hallo“.

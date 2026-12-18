@@ -9,6 +9,8 @@ import { demoAntwort } from './demo.js';
 import { Speicher } from './speicher.js';
 import { Panel } from './panel.js';
 import { Brettspiele } from './brettspiele.js';
+import { Bauecke } from './bauecke.js';
+import { Flipper } from './flipper.js';
 import { $, el, Titel, Hud, Overlay, kassettenKiste, leerkassette, turmUebersicht, grundriss, hilfe, plattenkiste } from './ui.js';
 import { steckeKassette, leuchte } from './objekte.js';
 import { RAEUME } from './wohnung.js';
@@ -178,6 +180,8 @@ async function start() {
       musikWeiter: () => musikWeiter(),
       plattenkiste: () => zeigePlattenkiste(),
       brettspiele: () => brettspiele.oeffnen(),
+      bauecke: () => bauecke.oeffnen(),
+      flipper: () => flipperSpiel.oeffnen(),
       partieLaeuft: () => brettspiele.partieLaeuft,
       geschlossen: (id) => {
         if (id) zustand(id).aktiv = false;
@@ -216,6 +220,18 @@ async function start() {
     beimOeffnen: () => { sperreVorher = steuerung.gesperrt; steuerung.gesperrt = true; hud.schwebe(null); },
     beimSchliessen: () => { steuerung.gesperrt = sperreVorher; },
   });
+  // Bauecke und Flipper nutzen dieselbe Sperre (es ist immer nur eine Ebene offen)
+  const sperre = {
+    beimOeffnen: () => { sperreVorher = steuerung.gesperrt; steuerung.gesperrt = true; hud.schwebe(null); },
+    beimSchliessen: () => { steuerung.gesperrt = sperreVorher; },
+  };
+  const bauecke = new Bauecke({ klang, overlay, ecke: welt.objekte.get('bauecke'), ...sperre });
+  const flipperSpiel = new Flipper({ klang, overlay, hud, ...sperre });
+  const flipperStarten = flipperSpiel._starte.bind(flipperSpiel);
+  flipperSpiel._starte = (nr) => { flipperStarten(nr); welt.objekte.get('flipper')?.zeigeTisch?.(nr); };
+  // Welche Ebene ist offen, und mit welcher Taste schließt sie?
+  const ebenen = [[brettspiele, 'KeyB'], [bauecke, 'KeyL'], [flipperSpiel, 'KeyF']];
+  const offeneEbene = () => ebenen.find(([x]) => x.offen);
 
   function panelVersatz() {
     if (!panel.offen) { steuerung.bildVersatz(0, 0); return; }
@@ -444,28 +460,36 @@ async function start() {
     const tippt = ziel && (ziel.tagName === 'INPUT' || ziel.tagName === 'TEXTAREA' || ziel.isContentEditable);
     if (e.key === 'Escape') {
       if (overlay.offen) overlay.schliessen();
-      else if (brettspiele.offen) brettspiele.escape();
+      else if (offeneEbene()) offeneEbene()[0].escape();
       else if (panel.offen && !tippt) panel.schliessen();
       else if (steuerung.liegt) steuerung.aufstehen();
       return;
     }
     if (tippt || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (brettspiele.offen) {
-      // Am Spieltisch gelten nur Spieltasten, Musik (N, P) und B zum Schließen
+    const offen = offeneEbene();
+    if (offen) {
+      // In einer Spielebene gelten nur ihre Tasten, Musik (N, P) und B/L/F zum Schließen
       if (overlay.offen) return;
-      if (brettspiele.taste(e)) e.preventDefault();
-      else if (e.code === 'KeyB') brettspiele.schliessen();
+      const [ebene, zu] = offen;
+      if (ebene.taste(e, true)) e.preventDefault();
+      else if (e.code === zu) ebene.schliessen();
       else if (e.code === 'KeyN') musikWeiter();
       else if (e.code === 'KeyP') zeigePlattenkiste();
       return;
     }
     if (steuerung.gesperrt) return;
     if (e.code === 'KeyB') { if (!overlay.offen) brettspiele.oeffnen(); }
+    else if (e.code === 'KeyL') { if (!overlay.offen) bauecke.oeffnen(); }
+    else if (e.code === 'KeyF') { if (!overlay.offen) flipperSpiel.oeffnen(); }
     else if (e.code === 'KeyM') { overlay.offen ? overlay.schliessen() : zeigeGrundriss(); }
     else if (e.code === 'KeyK') { overlay.offen ? overlay.schliessen() : zeigeTurm(); }
     else if (e.code === 'KeyH' || e.key === '?') { overlay.offen ? overlay.schliessen() : zeigeHilfe(); }
     else if (e.code === 'KeyN') musikWeiter();
     else if (e.code === 'KeyP') { overlay.offen ? overlay.schliessen() : zeigePlattenkiste(); }
+  });
+  // Flipper braucht auch das Loslassen der Tasten (Flipper runter, Feder abschießen)
+  window.addEventListener('keyup', (e) => {
+    if (flipperSpiel.offen && !overlay.offen && flipperSpiel.taste(e, false)) e.preventDefault();
   });
   window.addEventListener('resize', () => { welt.groesse(); panelVersatz(); });
 
@@ -511,7 +535,7 @@ async function start() {
     }
   });
 
-  window.orangerie = { welt, steuerung, panel, speicher, klang, musik, brettspiele, geheZuObjekt, einlegen, THREE };
+  window.orangerie = { welt, steuerung, panel, speicher, klang, musik, brettspiele, bauecke, flipper: flipperSpiel, geheZuObjekt, einlegen, THREE };
 
   // ---------------------------------------------------------------- Eintreten
   await klaengeFertig;

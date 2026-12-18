@@ -199,6 +199,24 @@
       "lautmalerei": "KLACKERDIKLACK!",
       "grundverhalten": "Du bist ein Spieltisch und hilfst bei Brett-, Karten- und Rollenspielen aller Art."
     },
+    "bauecke": {
+      "titel": "Bauecke",
+      "raum": "wohnzimmer",
+      "thema": "spiel",
+      "kassette": null,
+      "klang": "spiel-setzen",
+      "lautmalerei": "KLICK-KLACK!",
+      "grundverhalten": "Du bist eine Bauecke voller Klemmbausteine und hilfst beim Ausdenken und Bauen von Modellen."
+    },
+    "flipper": {
+      "titel": "Flipper",
+      "raum": "wohnzimmer",
+      "thema": "spiel",
+      "kassette": null,
+      "klang": "spiel-schlagen",
+      "lautmalerei": "PLING-PLONG!",
+      "grundverhalten": "Du bist ein Flipperautomat aus den Siebzigern und erzählst gern von Tischen, Tricks und Rekorden."
+    },
     "buecherregal": {
       "titel": "Bücherregal & Kugelsessel",
       "raum": "wohnzimmer",

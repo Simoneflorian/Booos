@@ -556,3 +556,34 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .werkzeugleiste .knopf.brettspiel-knopf { background: var(--safran); }
 .werkzeugleiste .knopf.brettspiel-knopf:hover { background: var(--honig); }
 .spiel-knoepfe .knopf.warnung, .spiel-knoepfe .knopf.warnung:hover { background: var(--koralle); }
+
+/* ------------------------------------------------------------------ Bauecke */
+.bau-flaeche { padding: 0; display: block; }
+.bau-leinwand { width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.bau-seite { overflow-y: auto; }
+.bau-ueberschrift { font-family: var(--comic); letter-spacing: 0.05em; font-size: 1.05rem; margin: 4px 0 0; }
+.bau-formen { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.bau-form {
+  display: grid; justify-items: center; gap: 2px; padding: 4px; font: inherit; font-size: 0.8rem; cursor: pointer;
+  background: var(--creme); border: 2px solid var(--tinte); border-radius: 8px;
+}
+.bau-form[aria-pressed="true"], .bau-form.aktiv { background: var(--safran); box-shadow: 2px 2px 0 var(--tinte); }
+.bau-form:disabled { opacity: 0.4; cursor: default; }
+.bau-formbild { width: 60px; height: 36px; }
+.bau-farben { display: flex; flex-wrap: wrap; gap: 6px; }
+.bau-farbe {
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--tinte); background: var(--farbe); cursor: pointer;
+}
+.bau-farbe[aria-pressed="true"], .bau-farbe.aktiv { outline: 3px solid var(--tinte); outline-offset: 2px; }
+.knopf.aktiv { background: var(--koralle); }
+
+/* ------------------------------------------------------------------ Flipper */
+.flipper-raster { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.flipper-wahl canvas { aspect-ratio: 2 / 3; }
+.flipper-wahl span { font-size: 0.84rem; line-height: 1.3; }
+.flipper-flaeche { padding: 10px; }
+.flipper-leinwand { touch-action: none; border: 3px solid var(--tinte); border-radius: 12px; }
+.flipper-punkte { font-family: var(--comic); font-weight: 400; font-size: 2.2rem; letter-spacing: 0.04em; }
+.flipper-anzeige { display: grid; gap: 4px; }
+.flipper-tasten { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 6px; }
+.flipper-taste { touch-action: none; user-select: none; -webkit-user-select: none; }

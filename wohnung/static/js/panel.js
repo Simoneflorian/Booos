@@ -190,6 +190,12 @@ export class Panel {
         onclick: () => this.r.brettspiele(),
       }, this.r.partieLaeuft?.() ? '♟ Partie fortsetzen' : '♟ Brettspiele'));
     }
+    if (this.objekt.id === 'bauecke' && this.r.bauecke) {
+      knoepfe.push(el('button', { class: 'knopf brettspiel-knopf', type: 'button', title: 'Mit Klemmbausteinen bauen (L)', onclick: () => this.r.bauecke() }, '🧱 Bauen'));
+    }
+    if (this.objekt.id === 'flipper' && this.r.flipper) {
+      knoepfe.push(el('button', { class: 'knopf brettspiel-knopf', type: 'button', title: 'Flipper spielen (F)', onclick: () => this.r.flipper() }, '✦ Flippern'));
+    }
     if (k?.wuerfel || this.objekt.id === 'spieltisch') {
       const becher = el('div', { class: 'wuerfelbecher', role: 'group', 'aria-label': 'Würfelbecher' });
       for (const s of [4, 6, 8, 10, 12, 20, 100]) {

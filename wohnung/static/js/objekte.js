@@ -5,6 +5,8 @@ import { P } from './palette.js';
 import { toon, flach, schild, malflaeche, muster } from './material.js';
 import { G, teil, gruppe, verschmelzen } from './bau.js';
 import { ohneKontur } from './nachbearbeitung.js';
+import { steinGruppe, FORMEN, FARBEN, PLATTE } from './bauecke.js';
+import { maleTisch } from './flipper.js';
 import { tulpentisch, tulpenstuhl, tulpenfuss, zifferblatt } from './moebel.js';
 
 const PI = Math.PI;
@@ -1027,9 +1029,94 @@ function kassettenturm(eltern, nav, register) {
   };
 }
 
+// ------------------------------------------------------------------ Bauecke (Klemmbausteine)
+function bauecke(eltern, nav) {
+  const g = gruppe(eltern, [3.5, 0, 4.8]);
+  teil(g, G.zyl(0.95, 0.95, 0.012, 40), toon(P.koralle), [0, 0.006, 0]);
+  teil(g, G.torus(0.92, 0.02, 8, 48), toon(P.rost), [0, 0.014, 0], [PI / 2, 0, 0]);
+  // niedriger Bautisch mit sandfarbener Grundplatte
+  const M = 0.032, seite = PLATTE * M;
+  teil(g, G.kiste(seite + 0.08, 0.16, seite + 0.08, 0.02), toon(P.kupfer), [0, 0.08, 0]);
+  teil(g, G.box(seite, 0.008, seite), toon(P.sand), [0, 0.164, 0]);
+  const modell = beweglich(gruppe(g, [-seite / 2, 0.168, -seite / 2]));
+  // Kiste mit losen Steinen
+  const kiste = gruppe(g, [0.62, 0, -0.42], 0.4);
+  teil(kiste, G.kiste(0.42, 0.22, 0.3, 0.02), toon(P.mandarine), [0, 0.11, 0]);
+  teil(kiste, G.box(0.38, 0.01, 0.26), toon(P.maron), [0, 0.2, 0]);
+  const haufen = beweglich(gruppe(g, [0, 0, 0]));
+  let letzteSteine = null;
+  // eigene Materialkopien, damit das Hover-Leuchten keine anderen Gegenstände gleicher Farbe trifft
+  const eigen = (o) => { o.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); }); return o; };
+  function zeige(steine, rest) {
+    let x = 11;
+    const r = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+    const sig = JSON.stringify(steine);
+    if (sig !== letzteSteine) {
+      letzteSteine = sig;
+      modell.clear();
+      if (steine.length) modell.add(eigen(steinGruppe(steine, M)));
+    }
+    haufen.clear();
+    // lose Steine: aus der Kiste ragend und auf dem Teppich verstreut
+    const lose = [];
+    rest.forEach((reihe, f) => reihe.forEach((n, c) => { for (let i = 0; i < n; i++) lose.push({ f, c }); }));
+    const sichtbar = lose.slice(0, 60);
+    const pos = [];
+    sichtbar.forEach(({ f, c }, i) => {
+      const inKiste = i < 34;
+      const w = r() * Math.PI * 2, d = 0.55 + r() * 0.3;
+      pos.push(inKiste
+        ? { f, c, x: 0.62 + (r() - 0.5) * 0.3, y: 0.2 + r() * 0.04, z: -0.42 + (r() - 0.5) * 0.2, rot: r() * 3 }
+        : { f, c, x: Math.cos(w) * d, y: 0.012, z: Math.sin(w) * d, rot: r() * 3 });
+    });
+    for (const p of pos) {
+      const s = eigen(steinGruppe([{ f: p.f, c: p.c, x: 0, y: 0, z: 0, r: 0 }], M));
+      s.position.set(p.x, p.y, p.z);
+      s.rotation.y = p.rot;
+      haufen.add(s);
+    }
+  }
+  zeige([], FORMEN.map(() => FARBEN.map(() => 0)));
+  huelle(g, [1.5, 0.5, 1.4], [0.1, 0.25, -0.1]);
+  nav.hindernis({ x: 3.5, z: 4.8, r: 0.5 });
+  nav.hindernis({ x: 4.12, z: 4.38, r: 0.28 });
+  return { gruppe: g, schacht: null, anker: { x: 3.1, z: 3.4 }, blick: new THREE.Vector3(3.5, 0.3, 4.8), zeige, update() {} };
+}
+
+// ------------------------------------------------------------------ Flipperautomat
+function flipper(eltern, nav) {
+  const g = gruppe(eltern, [-0.6, 0, 5.25], PI);
+  const holz = toon(P.rost), kante = toon(P.tinte), chrom = toon(P.creme);
+  for (const [x, z] of [[-0.3, -0.5], [0.3, -0.5], [-0.3, 0.5], [0.3, 0.5]]) teil(g, G.zyl(0.025, 0.03, 0.78, 10), chrom, [x, 0.39, z]);
+  // Gehäuse, leicht geneigt
+  const kasten = gruppe(g, [0, 0.86, 0], 0);
+  kasten.rotation.x = -0.07;
+  teil(kasten, G.kiste(0.7, 0.24, 1.25, 0.03), holz, [0, 0, 0]);
+  const tisch = malflaeche(256, 461);
+  maleTisch(tisch.ctx, 256, 461, 0);
+  tisch.textur.needsUpdate = true;
+  teil(kasten, G.ebene(0.62, 1.12), toon('#FFFFFF', { map: tisch.textur }), [0, 0.121, 0], [-PI / 2, 0, 0]);
+  teil(kasten, G.box(0.66, 0.012, 1.18), new THREE.MeshBasicMaterial({ color: '#FFF4E0', transparent: true, opacity: 0.12 }), [0, 0.135, 0]);
+  teil(kasten, G.kiste(0.08, 0.04, 0.04, 0.01), kante, [-0.36, 0.06, 0.5]);
+  teil(kasten, G.kiste(0.08, 0.04, 0.04, 0.01), kante, [0.36, 0.06, 0.5]);
+  // Kopfteil mit Schild
+  const kopf = gruppe(g, [0, 0.98, -0.6]);
+  teil(kopf, G.kiste(0.72, 0.62, 0.12, 0.03), holz, [0, 0.31, 0]);
+  const schildM = toon('#FFFFFF', { map: schild('FLIPPER', { breite: 512, hoehe: 256, grund: P.safran, farbe: P.tinte, rand: P.tinte }) });
+  teil(kopf, G.ebene(0.62, 0.42), schildM, [0, 0.33, 0.062]);
+  huelle(g, [0.8, 1.7, 1.4], [0, 0.85, 0]);
+  nav.hindernis({ x: -0.6, z: 5.25, r: 0.62 });
+  return {
+    gruppe: g, schacht: null, anker: { x: -0.6, z: 4.0 }, blick: new THREE.Vector3(-0.6, 0.9, 5.25),
+    update() {},
+    zeigeTisch(nr) { maleTisch(tisch.ctx, 256, 461, nr); tisch.textur.needsUpdate = true; },
+  };
+}
+
 const BAUPLAENE = {
   aktenordner, schuhkarton, schreibmaschine, spieltisch, buecherregal, plattenspieler,
   fernseher, telefon, lavalampe, herd, kuehlschrank, apotheke, bett, wecker,
+  bauecke, flipper,
 };
 
 /** Baut alle Gegenstände. Liefert Map id -> Objekt. */

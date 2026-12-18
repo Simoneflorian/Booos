@@ -47,6 +47,8 @@ Der erste Start dauert etwa eine Minute, weil im Ordner eine eigene Python-Umgeb
 | `N` | nächstes Musikstück |
 | `P` | Plattenkiste: ein Musikstück auswählen |
 | `B` | Brettspiele am Spieltisch öffnen und schließen |
+| `L` | Bauecke mit Klemmbausteinen öffnen und schließen |
+| `F` | Flipper öffnen und schließen |
 | `H` oder `?` | Hilfe |
 | `Esc` | Panel, Karte oder Brettspiel schließen, aus dem Bett aufstehen |
 
@@ -133,6 +135,18 @@ Bei Mensch ärgere dich nicht, Dame und Mühle kursieren mehrere Fassungen. Die 
 
 Fundstellen der Websuche, nur als Kurzfassung gesehen und nicht im Volltext geprüft: [spielregeln.de](https://www.spielregeln.de/mensch-aergere-dich-nicht.html), [spielstrategen.de](https://spielstrategen.de/spiele/mensch-aergere-dich-nicht/regeln/), [spielregeln-spielanleitungen.de](https://www.spielregeln-spielanleitungen.de/spiel/mensch-aergere-dich-nicht/), [MÄDN-Turnierregeln des AStA der Uni Bremen](https://www.asta.uni-bremen.de/spielregelnturnier/), [boardgames.io](https://boardgames.io/de/checkers), [spieldb.de](https://spieldb.de/spiele/dame/), [Luudoo-Damenanleitung](https://luudoo.de/media/downloadable/Dame-Spiel-Spielanleitung.pdf), [brettspielnetz.de: Dame](https://www.brettspielnetz.de/spielregeln/dame.php) und [Mühle](https://www.brettspielnetz.de/spielregeln/muehle.php). Maßgeblich bleibt die Anleitung in deiner eigenen Spieleschachtel, für Mensch ärgere dich nicht die [Schmidt-Anleitung der Standardausgabe](https://www.schmidtspiele.de/files/Produkte/4/49020%20-%20Standardausgabe/49020_49021_Mensch_aergere_Dich_nicht_DE.pdf).
 
+## Bauecke
+
+In der Südost-Ecke des Wohnzimmers liegen auf einem runden Teppich ein Bautisch und eine Kiste mit **112 Klemmbausteinen** in sieben Formen (2×4, 2×3, 2×2, 1×4, 1×3, 1×2, 1×1) und acht Farben aus der Orange-Palette. Taste `L` oder der Knopf **🧱 Bauen** im Panel der Bauecke öffnet die Bauplatte (20 × 20 Noppen).
+
+Tippen oder Klicken setzt den gewählten Stein dort, wo der halbdurchsichtige Geist steht; liegt dort schon etwas, rutscht er nach oben auf den Stapel. Ein Stein braucht Halt: Er muss auf der Platte, auf einem anderen Stein oder unter einem Stein sitzen. Ziehen dreht die Ansicht, das Mausrad zoomt. Rechtsklick, Umschalt-Klick oder der Abbau-Modus (`X`) nimmt einen Stein zurück in die Kiste. `R` dreht den Stein, `U` oder Rücktaste macht den letzten Schritt rückgängig, `1` bis `7` wählt die Form. **Alles in die Kiste** räumt nach einem zweiten Klick die Platte ab. Das Modell bleibt im Browser gespeichert (`orangerie.lego`) und steht verkleinert auf dem Bautisch im Raum; die übrigen Steine liegen in der Kiste und verstreut auf dem Teppich.
+
+## Flipper
+
+Vor der Südwand steht ein Flipperautomat. Taste `F` oder **✦ Flippern** im Panel öffnet die Tischauswahl mit fünf Tischen, jeder mit eigenem Aufbau und eigenem Design: **Sonnenaufgang** (Einstieg, drei Pilze), **Kosmos** (Sternenhimmel, Ziele an den Wänden), **Rätselbüro** (Insel in der Mitte, Ziele an ihren Kanten), **Disco 1974** (fünf Pilze im Kreis, Schachbrettboden) und **Vulkan** (wandernder Pilz, Trichter vor den Flippern).
+
+Leertaste (oder `↓`, `S`, Eingabe) halten spannt die Feder, loslassen schießt ab. Linker Flipper `←`, `A` oder linke Umschalttaste, rechter `→`, `D` oder rechte Umschalttaste. Am Handy die linke oder rechte Tischhälfte antippen oder die Knöpfe unter der Anzeige nutzen. Jeder Tisch hat einen Auftrag: alle Ziele abräumen (5000 Punkte und ein Stern ★). Leuchten alle Lichter oben, steigt der Punktefaktor bis ×5. Drei Kugeln, in den ersten vier Sekunden nach dem Abschuss gibt es eine verlorene Kugel zurück. Rekorde und Sterne bleiben im Browser (`orangerie.flipper`), im Raum zeigt der Automat den zuletzt gewählten Tisch.
+
 ## Wie die Verbindung funktioniert
 
 Die Brücke (`server.py`, Flask) lauscht nur auf `127.0.0.1`, erzeugt bei jedem Start ein neues Zugangstoken für die Seite und prüft Host und Herkunft jeder Anfrage. Für jede Nachricht startet sie Claude Code ohne Oberfläche:
@@ -158,7 +172,7 @@ Den genauen Servernamen zeigt Claude Code mit `/mcp`. Unsicher ist, ob mit claud
 
 ## Was wo gespeichert wird
 
-- **Im Browser** (localStorage dieses Browserprofils): deine Gespräche (bis zu 40 Gespräche mit je 80 Nachrichten), eigene Kassetten, welche Kassette wo steckt, Ton- und Musik-Einstellung, das zuletzt gespielte Musikstück und die Brettspiel-Partien (Schlüssel `orangerie.spiele`, pro Spiel nur die aktuelle Stellung). **Neues Gespräch** löscht den gespeicherten Verlauf dieses Gegenstands mit dieser Kassette. Wer Zugriff auf dein Browserprofil hat, kann die Gespräche lesen.
+- **Im Browser** (localStorage dieses Browserprofils): deine Gespräche (bis zu 40 Gespräche mit je 80 Nachrichten), eigene Kassetten, welche Kassette wo steckt, Ton- und Musik-Einstellung, das zuletzt gespielte Musikstück, die Brettspiel-Partien (Schlüssel `orangerie.spiele`, pro Spiel nur die aktuelle Stellung), das Modell der Bauecke (`orangerie.lego`) und die Flipper-Rekorde (`orangerie.flipper`). **Neues Gespräch** löscht den gespeicherten Verlauf dieses Gegenstands mit dieser Kassette. Wer Zugriff auf dein Browserprofil hat, kann die Gespräche lesen.
 - **Im Arbeitsordner** `~/.orangerie/arbeitsordner/`: pro Kassette die Systemprompt-Datei (bei Skill-Kassetten mit dem Skill-Inhalt im Klartext) und im Unterordner `eingang/` die Dateien, die du über die Büroklammer ablegst (PDF, Bilder, Text, CSV, JSON, DOCX, XLSX; bis 30 MB).
 - **Claude Code** führt wie gewohnt seinen eigenen Gesprächsverlauf unter `~/.claude/`.
 - Ins Internet geht nur, was Claude Code ohnehin an Anthropic schickt, wenn du es direkt nutzt. Schriften, three.js, Klänge, Musik und Texturen liegen lokal, die Brettspiele und ihre Computergegner laufen komplett offline.
@@ -201,6 +215,8 @@ Kopiere `lokal.beispiel.json` nach `lokal.json` und passe an, was du brauchst:
 8. **Die Brettspiel-Computer sind solide, aber keine Profis.** Ihre Spielstärke ist nicht gegen Referenzprogramme gemessen. Einschätzung: „schwer“ fordert Gelegenheitsspieler:innen, Vereinsspieler:innen in Schach oder Dame dürften ihn schlagen. Bei Mensch ärgere dich nicht und Backgammon spielt er nach Faustregeln ohne Wahrscheinlichkeitsrechnung über mehrere Würfe; Backgammon ohne Verdopplungswürfel.
 9. **Regeln ohne Volltext-Quellen**: Bei Mensch ärgere dich nicht, Dame und Mühle im Zweifel die eigene Anleitung nehmen (siehe „Welche Regeln gelten“).
 10. **Brettspiel-Bedienung**: nur mit Maus oder Finger, keine Feldauswahl per Tastatur, kein Screenreader-Text für das Brett. Zurücknehmen reicht nur bis zum letzten Neuladen, bei Mensch ärgere dich nicht gibt es keins, im Backgammon nur innerhalb des laufenden Wurfs. Reine Computerpartien laufen wegen der Denkpausen gemächlich: Mensch ärgere dich nicht mit drei Computern schafft im Test rund 15 Züge pro Minute, eine ganze Partie dauert damit mehrere Minuten. Echte Touch-Geräte und Safari sind nicht getestet, nur ein simuliertes Handyformat in Chromium.
+11. **Bauecke**: keine echte Klemmbaustein-Physik, Steine halten schon mit einer Noppe Überlappung, Statik zählt nicht. Pro Form und Farbe gibt es nur zwei bis drei Steine (112 verteilt auf 56 Kombinationen); wer einfarbig bauen will, stößt schnell an Grenzen. Es gibt nur Quader, keine Dachsteine, Platten oder Räder. Die Bedienung ist nur mit Maus oder Finger durchgeklickt, nicht auf echten Touch-Geräten.
+12. **Flipper**: eigene, vereinfachte 2D-Physik, kein Nachbau eines echten Automaten. Die Kugel kann in seltenen Fällen durch dünne Wände tunneln oder in einer Ecke kurz hängen; Tilt, Rampen, Multiball und Musik gibt es nicht. Die fünf Tische sind nur kurz per Skript angespielt (Abschuss, Treffer, Punkte), nicht auf Spielspaß oder Schwierigkeit abgestimmt; der Abschuss ist absichtlich immer stark genug, um oben anzukommen.
 
 ## Lizenzen
 

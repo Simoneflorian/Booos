@@ -956,6 +956,85 @@ def _funkeln(rng):
 
 
 # --------------------------------------------------------------------------
+# Brettspiele am Spieltisch
+# --------------------------------------------------------------------------
+
+
+@klang("spiel-setzen", kategorie="ui", lautstaerke=0.7)
+def _spiel_setzen(rng):
+    """Holzfigur mit Filzboden wird aufs Brett gesetzt: kurzes, dumpfes Tock."""
+    x = stille(0.32)
+    x = einsetzen(x, stoff_wisch(rng, 0.06, 2500) * 0.25, 0.0)
+    x = einsetzen(x, holz_aufprall(rng, 0.9, 1.15), 0.045)
+    x = einsetzen(x, wumms(150, 85, 0.12, 0.025) * 0.45, 0.045)
+    return klangpfad(x, hall=0.07, hoch=7000)
+
+
+@klang("spiel-schlagen", kategorie="ui", lautstaerke=0.75)
+def _spiel_schlagen(rng):
+    """Figur wird geschlagen: helles Anstoßen, die Figur kippelt weg, dann setzt der Angreifer auf."""
+    x = stille(0.6)
+    x = einsetzen(x, holz_aufprall(rng, 0.85, 1.9), 0.0)
+    t, staerke = 0.07, 0.45
+    for _ in range(4):
+        x = einsetzen(x, holz_aufprall(rng, staerke, rng.uniform(1.6, 2.1)), t)
+        t += rng.uniform(0.045, 0.065)
+        staerke *= 0.62
+    x = einsetzen(x, holz_aufprall(rng, 1.0, 1.1), 0.25)
+    x = einsetzen(x, wumms(140, 80, 0.14, 0.03) * 0.5, 0.25)
+    return klangpfad(x, hall=0.09, hoch=8000)
+
+
+@klang("spiel-chip", kategorie="ui", lautstaerke=0.6)
+def _spiel_chip(rng):
+    """Plastikchip fällt ins Gitter und klappert aus."""
+    x = stille(0.55)
+    x = einsetzen(x, luft_wisch(rng, 0.12, 1500, 3500) * 0.15, 0.0)
+    t, staerke, abstand = 0.1, 1.0, 0.07
+    for _ in range(6):
+        x = einsetzen(x, plastik_klick(rng, rng.uniform(0.75, 0.95)) * staerke, t)
+        t += abstand
+        abstand *= 0.72
+        staerke *= 0.55
+    x = einsetzen(x, wumms(220, 140, 0.06, 0.015) * 0.4, 0.1)
+    return klangpfad(x, hall=0.08)
+
+
+@klang("spiel-sieg", kategorie="ui", lautstaerke=0.55)
+def _spiel_sieg(rng):
+    """Kleine Siegesfanfare: Vibraphon-Arpeggio, Schlussakkord und Glitzern."""
+    x = stille(2.4)
+    for i, n in enumerate(("G4", "C5", "E5", "G5")):
+        x = einsetzen(x, vibraphon(note(n), 0.9), i * 0.11, 0.45)
+    for n in ("C5", "E5", "G5", "C6"):
+        x = einsetzen(x, vibraphon(note(n), 1.9), 0.5, 0.32)
+    for i, n in enumerate(("E6", "G6", "C7")):
+        x = einsetzen(x, glocke(note(n), 1.0, decays=(0.45, 0.3, 0.3, 0.2, 0.15, 0.1, 0.08)) * 0.22, 0.56 + i * 0.07)
+    return klangpfad(x, hall=0.24, hoch=10000)
+
+
+@klang("spiel-verloren", kategorie="ui", lautstaerke=0.45)
+def _spiel_verloren(rng):
+    """Freundliche Wah-wah-Posaune abwärts – ärgerlich, aber nicht gemein."""
+    x = stille(2.1)
+    folge = (("G3", 0.28), ("F#3", 0.28), ("F3", 0.28), ("E3", 0.9))
+    t = 0.0
+    for i, (n, d) in enumerate(folge):
+        tt = zeit(d)
+        vib = 0.012 * np.sin(TAU * 5.5 * tt) * (tt / d if i == len(folge) - 1 else 0)
+        f = note(n) * (1 + vib)
+        saege = 2 * ((np.cumsum(f) / SR) % 1) - 1
+        wah = np.zeros_like(tt)
+        ziel = 450 + 900 * np.sin(np.pi * np.minimum(tt / min(d, 0.3), 1.0)) ** 2
+        for fc in np.geomspace(250, 2800, 8):
+            band = bp(saege, fc / 1.3, fc * 1.3)
+            wah += band * np.exp(-0.5 * (np.log(fc / ziel) / 0.4) ** 2)
+        x = einsetzen(x, wah * ar(d, 0.025, d - 0.03, 1.4), t)
+        t += d + 0.03
+    return klangpfad(x, hall=0.14, hoch=4500)
+
+
+# --------------------------------------------------------------------------
 # Ausgabe
 # --------------------------------------------------------------------------
 

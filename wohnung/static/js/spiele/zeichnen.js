@@ -4,7 +4,8 @@
 //   zeichne(ctx, w, h, z, a)        Brett, Figuren und Markierungen
 //   feldBei(x, y, w, h, z, a)       Feldschlüssel unter einem Punkt (oder null)
 //   bewegung(vorher, nachher, zug, w, h, a)  Weg und Aussehen einer Zug-Animation
-// a (Ansicht): {zeit, gedreht, auswahl[], ziele:Set, schlagZiele:Set, startbar:Set, hover, verbergen:Set, fliegend, tisch}
+// a (Ansicht): {zeit, gedreht, auswahl[], ziele:Set, schlagZiele:Set, startbar:Set, hover, verbergen:Set, fliegend, tisch,
+//               wuerfel (rollende Würfel), wuerfelDreh}
 import { P } from '../palette.js';
 import * as schachM from './schach.js';
 import * as dameM from './dame.js';
@@ -381,6 +382,11 @@ const muehle = {
   verhaeltnis: 1,
   geom(w) { const rand = w * 0.1; return { rand, f: (w - 2 * rand) / 6 }; },
   punkt(i, g) { const [x, y] = muehleM.PUNKTE[i]; return { x: g.rand + x * g.f, y: g.rand + y * g.f }; },
+  /** k-ter Stein im Vorrat am rechten Rand: Hell stapelt von unten, Dunkel von oben. */
+  vorrat(seite, k, g, w) {
+    const abstand = g.f * 0.3 * 0.62;
+    return { x: w - g.rand * 0.48, y: seite === 0 ? w - g.rand - k * abstand : g.rand + k * abstand };
+  },
   zeichne(ctx, w, h, z, a = {}) {
     const g = this.geom(w), l = lw(w);
     rahmen(ctx, l, l, w - l * 3.5, w - l * 3.5, w * 0.04, P.pfirsich, l);
@@ -445,9 +451,8 @@ const muehle = {
       for (const seite of [0, 1]) {
         const n = z.setzen[seite];
         for (let k = 0; k < n; k++) {
-          const x = seite === 0 ? g.rand * 0.95 + k * r * 0.55 : w - g.rand * 0.95 - k * r * 0.55;
-          const y = seite === 0 ? w - g.rand * 0.16 - l * 2 : g.rand * 0.16 + l * 1.5;
-          zeichneStein(ctx, x, y, r * 0.34, seite, l * 0.5);
+          const p = this.vorrat(seite, k, g, w);
+          zeichneStein(ctx, p.x, p.y, r * 0.42, seite, l * 0.55);
         }
       }
     }
@@ -467,7 +472,7 @@ const muehle = {
     const g = this.geom(w), l = lw(w), r = g.f * 0.3;
     const nach = this.punkt(M_INDEX.get(zug.nach), g);
     const von = zug.von ? this.punkt(M_INDEX.get(zug.von), g)
-      : zug.seite === 0 ? { x: g.rand, y: w - g.rand * 0.3 } : { x: w - g.rand, y: g.rand * 0.3 };
+      : this.vorrat(zug.seite, Math.max(0, (vorher.setzen?.[zug.seite] || 1) - 1), g, w);
     return {
       punkte: [von, nach],
       verbergen: new Set([zug.nach]),
@@ -500,8 +505,13 @@ const vier = {
   slot(c, r, g) { return { x: g.x0 + (c + 0.5) * g.f, y: g.y0 + (5 - r + 0.5) * g.f }; },
   zeichne(ctx, w, h, z, a = {}) {
     const g = this.geom(w, h), l = lw(w);
-    ctx.fillStyle = P.papier; ctx.fillRect(0, 0, w, h);
-    raster(ctx, 0, 0, w, h, 0.7);
+    const x = g.x0 - g.f * 0.14, y = g.y0 - g.f * 0.14, bw = g.f * 7.28, bh = g.f * 6.28;
+    // Papiergrund nur hinter dem Gitter (sichtbar durch die Löcher); darüber bleibt Platz für den Einwurf
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x + l, y + l, bw - 2 * l, bh - 2 * l, g.f * 0.2);
+    ctx.fillStyle = P.papier; ctx.fill(); ctx.clip();
+    raster(ctx, x, y, bw, bh, 0.7);
+    ctx.restore();
     const b = vierM.brett(z);
     for (let i = 0; i < 42; i++) {
       if (!b[i]) continue;
@@ -512,7 +522,6 @@ const vier = {
     }
     if (a.fliegend) a.fliegend.malen(ctx, a.fliegend.x, a.fliegend.y);
     // Rahmen mit Löchern
-    const x = g.x0 - g.f * 0.14, y = g.y0 - g.f * 0.14, bw = g.f * 7.28, bh = g.f * 6.28;
     ctx.fillStyle = P.tinte;
     ctx.beginPath(); ctx.roundRect(x + l * 1.6, y + l * 1.6, bw, bh, g.f * 0.25);
     for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) { const p = this.slot(c, r, g); ctx.moveTo(p.x + g.r + l * 1.6, p.y + l * 1.6); ctx.arc(p.x + l * 1.6, p.y + l * 1.6, g.r, 0, TAU); }
@@ -659,9 +668,10 @@ const mensch = {
     }
     // Würfel in der Mitte
     const mitte = { x: g.rand + 5.5 * g.f, y: g.rand + 5.5 * g.f };
-    if (z.anzeige) {
-      const sp = z.anzeige.spieler;
-      zeichneWuerfel(ctx, mitte.x, mitte.y, g.f * 0.78, z.anzeige.augen, l, {
+    const anzeige = a.wuerfel || z.anzeige;   // a.wuerfel: rollender Würfel während der Animation
+    if (anzeige) {
+      const sp = anzeige.spieler;
+      zeichneWuerfel(ctx, mitte.x, mitte.y, g.f * 0.78, anzeige.augen, l, {
         farbe: sp === 3 ? P.creme : MENSCH_FARBEN[sp], punkte: sp === 2 ? P.creme : P.tinte, dreh: a.wuerfelDreh || 0,
       });
     } else {
@@ -829,22 +839,47 @@ const backgammon = {
         ctx.beginPath(); ctx.roundRect(p.x - g.ablage * 0.38, p.y - dicke * 0.45, g.ablage * 0.76, dicke * 0.9, dicke * 0.3); ctx.fill(); ctx.stroke();
       }
     }
+    // Ausgewählter Stein und mögliche Ziele (wie bei Schach: Punkt mit Tuschelinie, gestrichelter Ring beim Schlagen)
+    if (!a.tisch) {
+      const sel = (a.auswahl || [])[0];
+      if (sel) {
+        let p;
+        if (sel.startsWith('bar')) { const s = Number(sel[3]); p = this.barPos(s, Math.max(0, z.bar[s] - 1), g); }
+        else { const n = Number(sel.slice(1)), anzahl = Math.abs(z.punkte[n - 1]); p = this.steinPos(n, Math.max(0, anzahl - 1), anzahl, g); }
+        auswahlRing(ctx, p.x, p.y, g.r * 1.12, l);
+      }
+      for (const key of zielSet) {
+        if (key.startsWith('aus')) {
+          const s = Number(key[3]), p = this.ablagePos(s, z.aus[s], g);
+          zielMarke(ctx, p.x, p.y, g.r * 1.6, l, false);
+          continue;
+        }
+        const n = Number(key.slice(1)), anzahl = Math.abs(z.punkte[n - 1]);
+        const schlag = (a.schlagZiele || leer).has(key);
+        const p = schlag ? this.steinPos(n, 0, 1, g) : this.steinPos(n, anzahl, anzahl + 1, g);
+        zielMarke(ctx, p.x, p.y, schlag ? g.r * 1.1 : g.r * 1.6, l, schlag);
+      }
+    }
     // Würfel auf der rechten Hälfte: aktueller Wurf, sonst blass der letzte
-    const wurf = z.wurf || z.anzeige?.augen;
+    // (a.wuerfel: rollende Würfel während der Animation)
+    const rollt = Boolean(a.wuerfel);
+    const wurf = a.wuerfel || z.wurf || z.anzeige?.augen;
     if (wurf) {
       const s = g.pw * 0.78, cx = g.x1 + g.haelfte / 2;
-      const werte = z.wurf && wurf[0] === wurf[1] ? [wurf[0], wurf[0], wurf[0], wurf[0]] : wurf;
+      const werte = !rollt && z.wurf && wurf[0] === wurf[1] ? [wurf[0], wurf[0], wurf[0], wurf[0]] : wurf;
       const rest = [...(z.rest || [])];
       werte.forEach((augen, i) => {
         const x = cx + (i - (werte.length - 1) / 2) * s * 1.3;
-        let blass = !z.wurf;
-        if (z.wurf) {
+        let blass = !z.wurf && !rollt;
+        if (z.wurf && !rollt) {
           const j = rest.indexOf(augen);
           if (j < 0) blass = true; else rest.splice(j, 1);
         }
-        const seite = z.phase === 'eroeffnung' ? i : z.wurf ? z.amZug : (z.anzeige.spieler ?? i);
+        const seite = z.phase === 'eroeffnung' ? i : z.wurf || rollt ? z.amZug : (z.anzeige.spieler ?? i);
         const farbe = STEINE[seite].fuell;
-        zeichneWuerfel(ctx, x, g.mitteY, s, augen, l * 0.8, { farbe, punkte: seite ? P.creme : P.tinte, alpha: blass ? 0.35 : 1 });
+        zeichneWuerfel(ctx, x, g.mitteY, s, augen, l * 0.8, {
+          farbe, punkte: seite ? P.creme : P.tinte, alpha: blass ? 0.35 : 1, dreh: rollt ? (a.wuerfelDreh || 0) * (i % 2 ? -1 : 1) : 0,
+        });
       });
     }
     if (a.fliegend) a.fliegend.malen(ctx, a.fliegend.x, a.fliegend.y);

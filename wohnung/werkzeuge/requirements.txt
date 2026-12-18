@@ -1,3 +1,4 @@
-# Nur zum Neu-Erzeugen der Klänge (python werkzeuge/klaenge.py), nicht zum Spielen nötig
+# Nur zum Neu-Erzeugen der Klänge und der Musik (werkzeuge/klaenge.py, werkzeuge/musik.py), nicht zum Spielen nötig.
+# Für die Musik braucht es zusätzlich das Programm ffmpeg.
 numpy>=1.26
 scipy>=1.11

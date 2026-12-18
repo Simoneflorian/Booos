@@ -184,6 +184,12 @@ export class Panel {
         },
       }, '📎 Ablegen'));
     }
+    if (this.objekt.id === 'spieltisch' && this.r.brettspiele) {
+      knoepfe.push(el('button', {
+        class: 'knopf brettspiel-knopf', type: 'button', title: 'Schach, Mensch ärgere dich nicht und mehr (B)',
+        onclick: () => this.r.brettspiele(),
+      }, this.r.partieLaeuft?.() ? '♟ Partie fortsetzen' : '♟ Brettspiele'));
+    }
     if (k?.wuerfel || this.objekt.id === 'spieltisch') {
       const becher = el('div', { class: 'wuerfelbecher', role: 'group', 'aria-label': 'Würfelbecher' });
       for (const s of [4, 6, 8, 10, 12, 20, 100]) {

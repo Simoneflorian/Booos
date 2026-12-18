@@ -398,3 +398,161 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .plattenschild { bottom: calc(52px + var(--sicher-unten)); right: 10px; }
   .platte-titel { max-width: 52vw; }
 }
+
+/* ------------------------------------------------------------ Spieltisch: Brettspiele */
+.spielebene {
+  position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 14px;
+  background: rgba(107, 50, 24, 0.5); backdrop-filter: blur(2px); animation: einblenden 0.2s;
+}
+.spielkarte {
+  width: min(1180px, 100%); height: min(100%, 880px); display: flex; flex-direction: column; background-color: var(--papier);
+  background-image: var(--raster); background-size: 9px 9px; border: 4px solid var(--tinte); border-radius: 24px;
+  box-shadow: 9px 9px 0 var(--tinte); overflow: hidden; animation: karteRein 0.35s cubic-bezier(.2,1.4,.4,1);
+}
+.spielkarte .karte-kopf { padding: 8px 12px; gap: 10px; }
+.spielkarte .karte-kopf h2 { font-size: 1.6rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spiel-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.spiel-inhalt.auswahl-ansicht, .spiel-inhalt.einrichtung-ansicht { overflow-y: auto; padding: 18px 20px 24px; overscroll-behavior: contain; }
+.spiel-inhalt h3 { font-family: var(--comic); font-weight: 400; letter-spacing: 0.06em; font-size: 1.3rem; margin: 1em 0 0.4em; color: var(--rost); }
+
+/* Auswahl */
+.spiele-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.spiel-wahl {
+  appearance: none; position: relative; text-align: left; border: var(--linie); border-radius: 16px; background: var(--creme);
+  padding: 10px 10px 12px; cursor: pointer; box-shadow: var(--schatten-klein); display: flex; flex-direction: column; gap: 3px;
+  font: inherit; color: var(--tinte); transition: transform 0.1s, background 0.15s;
+}
+.spiel-wahl:hover { transform: translateY(-2px) rotate(-0.6deg); background: var(--papier); }
+.spiel-wahl:nth-child(even):hover { transform: translateY(-2px) rotate(0.6deg); }
+.spiel-wahl:active { transform: translate(3px, 3px); box-shadow: none; }
+.spiel-wahl:focus-visible, .brett:focus-visible { outline: 3px dashed var(--tinte); outline-offset: 3px; }
+.spiel-wahl canvas { width: 100%; height: auto; aspect-ratio: 396 / 300; border: 2px solid var(--tinte); border-radius: 10px; margin-bottom: 4px; }
+.spiel-wahl strong { font-family: var(--comic); font-weight: 400; letter-spacing: 0.05em; font-size: 1.35rem; line-height: 1.1; }
+.spiel-wahl small { font-size: 0.84rem; color: var(--maron); line-height: 1.3; }
+.spiele-fuss { margin: 18px 0 0; }
+
+/* Einrichtung */
+.spiel-einrichtung { width: min(660px, 100%); margin: 0 auto; }
+.einrichtung-kopf { display: flex; gap: 18px; align-items: center; }
+.einrichtung-kopf canvas { width: 190px; height: auto; aspect-ratio: 330 / 250; flex: none; border: var(--linie); border-radius: 14px; box-shadow: var(--schatten-klein); transform: rotate(-1.5deg); }
+.einrichtung-kurz { margin: 0 0 0.3em; font-weight: 700; font-size: 1.08rem; line-height: 1.35; }
+.sitz-zeile {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 7px 0; background: var(--creme);
+  border: 2px solid var(--tinte); border-radius: 14px; box-shadow: 2px 2px 0 var(--tinte);
+}
+.sitz-zeile strong { flex: 1; font-size: 1.02rem; }
+.sitz-zeile select {
+  border: var(--linie); border-radius: 12px; background: var(--papier); padding: 0.35em 0.6em; font-weight: 700; cursor: pointer; max-width: 58%;
+}
+.sitz-farbe {
+  width: 30px; height: 30px; border-radius: 50%; border: var(--linie); display: grid; place-items: center; flex: none;
+  font-size: 0.9rem; line-height: 1; color: var(--tinte); box-shadow: 2px 2px 0 var(--tinte);
+}
+.option-zeile { display: flex; align-items: flex-start; gap: 10px; margin: 9px 0; font-size: 0.98rem; line-height: 1.35; cursor: pointer; }
+.option-zeile input { width: 22px; height: 22px; margin: 0; accent-color: var(--kuerbis); flex: none; cursor: pointer; }
+.spiel-einrichtung .knopf-reihe { margin-top: 20px; align-items: center; }
+
+/* Partie */
+.spiel-partie { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.brett-flaeche {
+  position: relative; min-width: 0; min-height: 0; padding: 16px; display: grid; place-items: center; overflow: hidden;
+  background-color: var(--aprikose); background-image: var(--raster); background-size: 9px 9px;
+}
+.brett { display: block; touch-action: manipulation; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
+.brett.zeigt { cursor: pointer; }
+.spiel-seite {
+  min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; overflow-y: auto;
+  border-left: 4px solid var(--tinte); background: var(--papier); overscroll-behavior: contain;
+}
+.spiel-seite > * { flex-shrink: 0; }
+.spiel-seite > .zugliste { flex: 1 1 auto; }
+.sitz-chips { display: flex; flex-direction: column; gap: 6px; }
+.sitz-chip {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px; border: 2px solid var(--tinte); border-radius: 999px;
+  background: var(--creme); font-weight: 700; font-size: 0.95rem; transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.sitz-chip .sitz-farbe { width: 24px; height: 24px; font-size: 0.72rem; border-width: 2px; box-shadow: none; }
+.sitz-chip small { margin-left: auto; font-weight: 400; font-size: 0.78rem; color: var(--maron); white-space: nowrap; }
+.sitz-chip.am-zug { background: var(--safran); box-shadow: 3px 3px 0 var(--tinte); transform: translate(-2px, -2px); }
+.sitz-chip.frei { opacity: 0.45; }
+.spiel-status {
+  display: flex; flex-direction: column; gap: 4px; padding: 9px 12px 10px; background: var(--creme); border: var(--linie);
+  border-radius: 16px; box-shadow: var(--schatten-klein); line-height: 1.35; min-height: 4.6em;
+}
+.spiel-status strong { font-family: var(--comic); font-weight: 400; letter-spacing: 0.04em; font-size: 1.22rem; line-height: 1.15; }
+.spiel-status span { font-size: 0.92rem; }
+.spiel-status .meldung { color: var(--rost); font-weight: 700; }
+.spiel-status.denkt span:last-child::after { content: " ●●●"; letter-spacing: 0.15em; color: var(--kuerbis); animation: blinken 0.9s steps(1) infinite; }
+.wuerfel-feld { display: flex; }
+.wuerfel-knopf { flex: 1; }
+.wuerfel-knopf:not(:disabled) { background: var(--mandarine); animation: wackeln 1.8s ease-in-out infinite; }
+.wuerfel-knopf:not(:disabled):hover { background: var(--orange); }
+@keyframes wackeln { 0%, 72%, 100% { transform: none; } 78% { transform: rotate(-2.5deg) scale(1.03); } 84% { transform: rotate(2.5deg) scale(1.03); } 90% { transform: rotate(-1deg); } }
+.spiel-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.spiel-knoepfe .knopf { font-size: 0.88rem; padding: 0.35em 0.8em; background: var(--creme); }
+.spiel-knoepfe .knopf:hover:not(:disabled) { background: var(--pfirsich); }
+.zugliste {
+  flex: 1; min-height: 96px; margin: 0; padding: 8px 10px 8px 2.7em; overflow-y: auto; background: var(--creme);
+  border: 2px solid var(--tinte); border-radius: 14px; font-size: 0.86rem; line-height: 1.5; font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+}
+.zugliste li { white-space: pre-wrap; }
+.zugliste li::marker { color: var(--zimt); font-weight: 700; }
+.zugliste li.leer { list-style: none; margin-left: -1.7em; color: var(--zimt); font-style: italic; }
+.ende-banner {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-2deg); width: min(420px, 88%); text-align: center;
+  background-color: var(--papier); background-image: var(--raster); background-size: 9px 9px; border: 4px solid var(--tinte);
+  border-radius: 22px; box-shadow: 8px 8px 0 var(--tinte); padding: 14px 20px 18px; animation: bannerRein 0.55s cubic-bezier(.2,1.5,.4,1);
+}
+.ende-banner h3 {
+  margin: 0; font-family: var(--titel); font-weight: 400; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; color: var(--mandarine);
+  -webkit-text-stroke: 2px var(--tinte); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--tinte);
+}
+.ende-banner p { margin: 0.35em 0 0; font-weight: 700; line-height: 1.35; }
+.ende-banner .knopf-reihe { justify-content: center; }
+@keyframes bannerRein { from { transform: translate(-50%, -50%) rotate(-10deg) scale(0.3); opacity: 0; } }
+.wahl-reihe { justify-content: center; }
+.wahl-knopf { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 6.5em; }
+.wahl-figur { width: 56px; height: 56px; }
+.regeln p { margin: 0.45em 0; line-height: 1.45; }
+
+@media (max-width: 960px) {
+  .spiel-partie { grid-template-columns: minmax(0, 1fr) 250px; }
+}
+@media (max-width: 760px) {
+  .spielebene { padding: 0; }
+  .spielkarte { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; animation: none; }
+  .spielkarte .karte-kopf h2 { font-size: 1.3rem; }
+  .spiel-partie { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .brett-flaeche { padding: 8px; aspect-ratio: var(--verhaeltnis, 1); max-height: 62dvh; }
+  .spiel-seite { border-left: 0; border-top: 4px solid var(--tinte); padding: 10px 12px calc(12px + var(--sicher-unten)); gap: 8px; }
+  .sitz-chips { flex-direction: row; flex-wrap: wrap; }
+  .sitz-chip { flex: 1 1 40%; min-width: 0; }
+  .sitz-chip span:not(.sitz-farbe) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sitz-chip small { display: none; }
+  .spiel-status { min-height: 0; padding: 7px 10px 8px; order: 1; }
+  .spiel-status strong { font-size: 1.1rem; }
+  .wuerfel-feld { order: 2; }
+  .wuerfel-knopf.gross { font-size: 1.35rem; padding: 0.35em 1em; }
+  .sitz-chips { order: 3; }
+  .spiel-knoepfe { order: 4; }
+  .zugliste { min-height: 70px; order: 5; }
+  .spiel-inhalt.auswahl-ansicht, .spiel-inhalt.einrichtung-ansicht { padding: 14px 14px calc(20px + var(--sicher-unten)); }
+  .spiele-raster { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .spiel-wahl strong { font-size: 1.15rem; }
+  .einrichtung-kopf { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .einrichtung-kopf canvas { width: 150px; }
+}
+@media (min-width: 761px) and (max-height: 560px) {
+  .spielebene { padding: 6px; }
+  .spielkarte { height: 100%; }
+  .spielkarte .karte-kopf { padding: 5px 10px; }
+  .spielkarte .karte-kopf h2 { font-size: 1.25rem; }
+  .brett-flaeche { padding: 8px; }
+  .spiel-partie { grid-template-columns: minmax(0, 1fr) 240px; }
+  .spiel-seite { padding: 8px 10px; gap: 7px; }
+  .spiel-status { min-height: 0; }
+}
+.werkzeugleiste .knopf.brettspiel-knopf { background: var(--safran); }
+.werkzeugleiste .knopf.brettspiel-knopf:hover { background: var(--honig); }
+.spiel-knoepfe .knopf.warnung, .spiel-knoepfe .knopf.warnung:hover { background: var(--koralle); }

@@ -4,7 +4,7 @@
 import { el } from './ui.js';
 import { P } from './palette.js';
 import { SPIELE, MODULE } from './spiele/katalog.js';
-import { ZEICHNUNGEN, zeichneEingepasst, zeichneWuerfel, zeichneSchachfigur } from './spiele/zeichnen.js';
+import { ZEICHNUNGEN, zeichneEingepasst, zeichneSchachfigur } from './spiele/zeichnen.js';
 
 const SPEICHER = 'orangerie.spiele';
 const MAX_VERLAUF = 80;
@@ -132,10 +132,11 @@ export class Brettspiele {
     // Eine laufende Partie liegt auch nach dem Neuladen auf dem Tisch
     const id = this.daten.aktuell;
     if (id && this.daten.partien[id] && !this.daten.partien[id].ende) this._wiederherstellen(id);
-    this._tisch();
+    if (this.partie) (document.fonts?.ready || Promise.resolve()).then(() => this._tisch());
   }
 
   get offen() { return Boolean(this.wurzel && !this.wurzel.hidden); }
+  get partieLaeuft() { return Boolean(this.partie && !this.partie.ende); }
 
   // ---------------------------------------------------------------- Öffnen und Schließen
   oeffnen() {
@@ -190,7 +191,8 @@ export class Brettspiele {
     this.zurueckKnopf = el('button', {
       class: 'rund-knopf', type: 'button', 'aria-label': 'Zur Spielauswahl', title: 'Alle Spiele',
       onclick: () => { this._abbrechen(); this._zeigeAuswahl(); },
-    }, '‹');
+    });
+    this.zurueckKnopf.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 L6.5 10 L12.5 16"/></svg>';
     this.regelKnopf = el('button', { class: 'knopf klein zweit', type: 'button', onclick: () => this._regeln() }, 'Regeln');
     const zu = el('button', { class: 'rund-knopf', type: 'button', 'aria-label': 'Spieltisch schließen', title: 'Schließen (Esc)', onclick: () => this.schliessen() });
     zu.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15"/></svg>';
@@ -278,10 +280,12 @@ export class Brettspiele {
     const optZeilen = (info.optionen || []).map((o) => el('label', { class: 'option-zeile' },
       el('input', { type: 'checkbox', checked: optionen[o.id], onchange: (e) => { optionen[o.id] = e.target.checked; } }),
       o.text));
+    // Liegt schon eine Partie auf dem Tisch, ist Weiterspielen der Hauptknopf
     const gespeichert = this.daten.partien[id];
     const fortsetzen = gespeichert && !gespeichert.ende
-      ? el('button', { class: 'knopf zweit', type: 'button', onclick: () => { this._wiederherstellen(id); this._zeigePartie(); } }, 'Gespeicherte Partie fortsetzen')
+      ? el('button', { class: 'knopf gross', type: 'button', onclick: () => { this._wiederherstellen(id); this._zeigePartie(); } }, 'Weiterspielen')
       : null;
+    if (fortsetzen) { start.className = 'knopf zweit'; start.textContent = 'Neu starten'; }
     const bild = el('canvas', { width: 330, height: 250, 'aria-hidden': 'true' });
     this.inhalt.append(el('div', { class: 'spiel-einrichtung' },
       el('div', { class: 'einrichtung-kopf' }, bild, el('div', {},
@@ -291,7 +295,7 @@ export class Brettspiele {
       ...zeilen,
       optZeilen.length ? el('h3', { text: 'Varianten' }) : null,
       ...optZeilen,
-      el('div', { class: 'knopf-reihe' }, start, fortsetzen),
+      el('div', { class: 'knopf-reihe' }, fortsetzen, start),
       hinweis));
     pruefen();
     requestAnimationFrame(() => {
@@ -299,12 +303,12 @@ export class Brettspiele {
       ctx.fillStyle = P.pfirsich; ctx.fillRect(0, 0, 330, 250);
       zeichneEingepasst(ctx, 330, 250, id, modul.neu(optionen), { tisch: true });
     });
-    setTimeout(() => start.focus({ preventScroll: true }), 60);
+    setTimeout(() => (fortsetzen || start).focus({ preventScroll: true }), 60);
   }
 
   // ---------------------------------------------------------------- Partie anlegen
   _partieObjekt(id, sitze, optionen, z, verlauf = []) {
-    return { id, modul: MODULE[id], zeichnung: ZEICHNUNGEN[id], sitze, optionen, z, verlauf, ende: null, rundenStart: null };
+    return { id, modul: MODULE[id], zeichnung: ZEICHNUNGEN[id], sitze, optionen, z, verlauf, ende: null, rundenStart: null, schritte: 0 };
   }
 
   _starte(id, sitze, optionen) {
@@ -321,7 +325,7 @@ export class Brettspiele {
   _wiederherstellen(id) {
     const d = this.daten.partien[id];
     try {
-      const p = this._partieObjekt(id, d.sitze, d.optionen || {}, d.z, d.verlauf || []);
+      const p = this._partieObjekt(id, d.sitze, d.optionen || {}, d.z);
       p.modul.zuege(p.z);
       p.modul.statusText(p.z);
       this.partie = p;
@@ -338,11 +342,9 @@ export class Brettspiele {
   _speichern() {
     const p = this.partie;
     if (p) {
-      this.daten.partien[p.id] = {
-        sitze: p.sitze, optionen: p.optionen, z: p.z,
-        verlauf: p.modul.info.wuerfel ? [] : p.verlauf.slice(-MAX_VERLAUF),
-        ende: Boolean(p.ende),
-      };
+      // Nur die aktuelle Stellung speichern: Der Rückgängig-Stapel bleibt im Arbeitsspeicher,
+      // damit lange Partien den localStorage (dort liegen auch die Gespräche) nicht füllen.
+      this.daten.partien[p.id] = { sitze: p.sitze, optionen: p.optionen, z: p.z, ende: Boolean(p.ende) };
       this.daten.aktuell = p.ende ? null : p.id;
     }
     try { localStorage.setItem(SPEICHER, JSON.stringify(this.daten)); } catch { /* Speicher voll: Partie läuft trotzdem weiter */ }
@@ -366,21 +368,21 @@ export class Brettspiele {
     this.canvas.addEventListener('pointerleave', () => { this.hover = null; });
     this.endeEl = el('div', { class: 'ende-banner', hidden: true, role: 'status' });
     this.flaeche = el('div', { class: 'brett-flaeche' }, this.canvas, this.endeEl);
+    this.flaeche.style.setProperty('--verhaeltnis', String(p.zeichnung.verhaeltnis));
 
     this.chips = p.modul.info.sitze.map((s, i) => el('div', { class: `sitz-chip${p.sitze[i] === 'frei' ? ' frei' : ''}` },
       el('span', { class: 'sitz-farbe', style: { background: sitzFarbe(p.id, i) }, 'aria-hidden': 'true' }, s.zeichen || ''),
       el('span', { text: s.name }),
       el('small', { text: rolle(p.sitze[i]) })));
     this.statusEl = el('div', { class: 'spiel-status', role: 'status', 'aria-live': 'polite' });
-    this.wuerfelCanvas = el('canvas', { width: 220, height: 110, 'aria-hidden': 'true' });
-    this.wuerfelKnopf = el('button', { class: 'knopf wuerfel-knopf', type: 'button', onclick: () => this._wuerfeln() }, 'Würfeln');
-    this.wuerfelFeld = el('div', { class: 'wuerfel-feld', hidden: !p.modul.info.wuerfel }, this.wuerfelCanvas, this.wuerfelKnopf);
+    this.wuerfelKnopf = el('button', { class: 'knopf gross wuerfel-knopf', type: 'button', onclick: () => this._wuerfeln() }, 'Würfeln');
+    this.wuerfelFeld = el('div', { class: 'wuerfel-feld', hidden: !p.modul.info.wuerfel }, this.wuerfelKnopf);
     this.zurueckZugKnopf = el('button', { class: 'knopf', type: 'button', title: 'Letzten eigenen Zug zurücknehmen (U)', onclick: () => this._zurueck() }, '↶ Zurück');
     this.rundeKnopf = el('button', { class: 'knopf', type: 'button', onclick: () => this._rundeZuruecksetzen() }, '↶ Runde zurücksetzen');
     const knoepfe = [
       p.modul.info.wuerfel ? this.rundeKnopf : this.zurueckZugKnopf,
       EINSTELLUNG[p.id].drehbar ? el('button', { class: 'knopf', type: 'button', onclick: () => { this.gedreht = !this.gedreht; this._tisch(); } }, '⟲ Brett drehen') : null,
-      el('button', { class: 'knopf', type: 'button', onclick: () => this._neuePartie() }, '✦ Neue Partie'),
+      el('button', { class: 'knopf', type: 'button', onclick: (e) => this._neuNachfragen(e.currentTarget) }, '✦ Neue Partie'),
     ];
     this.zugListe = el('ol', { class: 'zugliste', 'aria-label': 'Zugliste' });
     const seite = el('aside', { class: 'spiel-seite' },
@@ -432,7 +434,8 @@ export class Brettspiele {
 
   _kannZurueck() {
     const p = this.partie;
-    return Boolean(p && !p.modul.info.wuerfel && p.verlauf.length && p.sitze.includes('mensch') && !this.animation);
+    // Nur wenn es eine frühere Stellung gibt, in der ein Mensch am Zug war
+    return Boolean(p && !p.modul.info.wuerfel && !this.animation && p.verlauf.some((z) => this._istMensch(p.modul.amZug(z))));
   }
 
   async _weiter() {
@@ -451,7 +454,7 @@ export class Brettspiele {
     const seite = this._seite();
     if (this._istMensch(seite)) return;
     if (p.modul.info.wuerfel && p.modul.brauchtWurf(p.z)) {
-      await pause(650);
+      await pause(420);
       if (token === this.token) this._wuerfeln();
       return;
     }
@@ -483,18 +486,20 @@ export class Brettspiele {
     this.klang?.spiele('wuerfel', { lautstaerke: 0.7 });
     this.tischWuerfeln?.();
     const start = performance.now();
-    while (performance.now() - start < 560) {
+    const dauer = this._istMensch(this._seite()) ? 560 : 400;
+    // Die Würfel rollen sichtbar auf dem Brett; das Ergebnis steht vorher fest
+    while (performance.now() - start < dauer) {
       const zufall = () => 1 + Math.floor(Math.random() * 6);
       this.wuerfelBild = { augen: p.modul.info.wuerfel === 1 ? [zufall()] : [zufall(), zufall()], dreh: (Math.random() - 0.5) * 0.9 };
-      this._wuerfelZeichnen();
       await pause(70);
       if (token !== this.token) return;
     }
     this.wuerfelBild = null;
     this.wuerfelt = false;
-    const vorher = p.z;
     p.z = p.modul.wuerfle(p.z, augen);
-    p.rundenStart = this._istMensch(p.modul.amZug(vorher)) && p.modul.amZug(p.z) === p.modul.amZug(vorher) && !p.modul.brauchtWurf(p.z) ? p.z : null;
+    p.schritte++;
+    // Backgammon: Stand nach dem Wurf merken, damit eigene Teilzüge dieser Runde zurückgenommen werden können
+    p.rundenStart = p.id === 'backgammon' && this._istMensch(p.modul.amZug(p.z)) && !p.modul.brauchtWurf(p.z) ? p.z : null;
     this._weiter();
   }
 
@@ -515,6 +520,7 @@ export class Brettspiele {
     this.kandidaten = [];
     const bew = this.canvas ? p.zeichnung.bewegung?.(vorher, nachher, zug, this.canvas.width, this.canvas.height, { gedreht: this.gedreht }) : null;
     p.z = nachher;
+    p.schritte++;
     if (!p.modul.info.wuerfel) {
       p.verlauf.push(vorher);
       if (p.verlauf.length > MAX_VERLAUF) p.verlauf.shift();
@@ -561,6 +567,7 @@ export class Brettspiele {
       el('p', { text: e.text }),
       el('div', { class: 'knopf-reihe' },
         el('button', { class: 'knopf', type: 'button', onclick: () => this._neuePartie() }, 'Nochmal'),
+        el('button', { class: 'knopf zweit', type: 'button', onclick: () => { this.endeEl.hidden = true; } }, 'Brett ansehen'),
         el('button', { class: 'knopf zweit', type: 'button', onclick: () => { this._abbrechen(); this._zeigeAuswahl(); } }, 'Andere Spiele')));
     this.endeEl.hidden = false;
     if (neu) {
@@ -575,6 +582,23 @@ export class Brettspiele {
     const p = this.partie;
     if (!p) return;
     this._starte(p.id, p.sitze, p.optionen);
+  }
+
+  /** Neue Partie mitten im Spiel erst nach einem zweiten Klick (ein Fehlklick soll nichts löschen). */
+  _neuNachfragen(knopf) {
+    const p = this.partie;
+    // Backgammon schreibt Züge erst am Rundenende ins Protokoll: deshalb auch eigene Schritte zählen
+    const begonnen = p && !p.ende && ((p.z.zuege || []).length > 0 || p.schritte > 0);
+    if (!begonnen || knopf.dataset.sicher === 'ja') { this._neuePartie(); return; }
+    knopf.dataset.sicher = 'ja';
+    knopf.textContent = 'Wirklich neu?';
+    knopf.classList.add('warnung');
+    setTimeout(() => {
+      if (!knopf.isConnected) return;
+      knopf.dataset.sicher = '';
+      knopf.textContent = '✦ Neue Partie';
+      knopf.classList.remove('warnung');
+    }, 3000);
   }
 
   _zurueck() {
@@ -695,10 +719,12 @@ export class Brettspiele {
     this.chips.forEach((c, i) => c.classList.toggle('am-zug', !p.ende && i === seite && !(p.modul.info.wuerfel && p.z.phase === 'eroeffnung')));
     const hinweis = sonderText || this._hinweis();
     const meldung = p.modul.info.wuerfel && p.z.meldung ? p.z.meldung : '';
-    this.statusEl.replaceChildren(
+    // replaceChildren macht aus null den Text „null“: leere Teile vorher herausfiltern
+    this.statusEl.replaceChildren(...[
       el('strong', { text: p.ende ? 'Partie beendet' : p.modul.statusText(p.z) }),
-      meldung ? el('span', { class: 'meldung', text: meldung }) : null,
-      hinweis ? el('span', { text: hinweis }) : null);
+      p.ende ? el('span', { class: 'meldung', text: p.ende.text }) : meldung ? el('span', { class: 'meldung', text: meldung }) : null,
+      hinweis ? el('span', { text: hinweis }) : null,
+    ].filter(Boolean));
     this.statusEl.classList.toggle('denkt', this.denkt);
     this.canvas?.setAttribute('aria-label', `${p.modul.info.titel}: ${p.ende ? p.ende.text : p.modul.statusText(p.z)}`);
     if (p.modul.info.wuerfel) {
@@ -706,7 +732,6 @@ export class Brettspiele {
       this.wuerfelKnopf.disabled = !mensch;
       this.wuerfelKnopf.textContent = mensch ? 'Würfeln!' : this.wuerfelt ? 'Rollt …' : 'Würfeln';
       this.rundeKnopf.hidden = !(p.id === 'backgammon' && p.rundenStart && p.z !== p.rundenStart && this._menschZieht());
-      this._wuerfelZeichnen();
     } else {
       this.zurueckZugKnopf.disabled = !this._kannZurueck();
     }
@@ -731,25 +756,6 @@ export class Brettspiele {
     this.zugListe.scrollTop = this.zugListe.scrollHeight;
   }
 
-  _wuerfelZeichnen() {
-    const p = this.partie;
-    if (!p?.modul.info.wuerfel || !this.wuerfelCanvas) return;
-    const ctx = this.wuerfelCanvas.getContext('2d');
-    const w = this.wuerfelCanvas.width, h = this.wuerfelCanvas.height;
-    ctx.clearRect(0, 0, w, h);
-    let augen, dreh = 0, alpha = 1;
-    if (this.wuerfelBild) ({ augen, dreh } = this.wuerfelBild);
-    else if (p.z.anzeige) { augen = [].concat(p.z.anzeige.augen); alpha = p.modul.brauchtWurf(p.z) ? 0.45 : 1; }
-    else augen = p.modul.info.wuerfel === 1 ? [0] : [0, 0];
-    const seite = p.z.anzeige && !this.wuerfelBild ? (p.z.anzeige.spieler ?? this._seite()) : this._seite();
-    const farbe = p.id === 'mensch' ? sitzFarbe('mensch', seite) : sitzFarbe(p.id, seite);
-    const dunkel = farbe === P.maron;
-    augen.forEach((a, i) => {
-      const x = augen.length === 1 ? w / 2 : w / 2 + (i - 0.5) * h * 0.95;
-      zeichneWuerfel(ctx, x, h / 2, h * 0.68, a, 3, { farbe, punkte: dunkel ? P.creme : P.tinte, alpha, dreh: dreh * (i ? -1 : 1) });
-    });
-  }
-
   _ansicht() {
     const p = this.partie;
     const a = { zeit: performance.now() / 1000, gedreht: this.gedreht, auswahl: this.auswahl, hover: this.hover, seite: this._seite() };
@@ -769,7 +775,10 @@ export class Brettspiele {
         }
       }
     }
-    if (p.id === 'mensch' && this.wuerfelBild) a.wuerfelDreh = this.wuerfelBild.dreh;
+    if (this.wuerfelBild) {
+      a.wuerfel = p.id === 'mensch' ? { spieler: this._seite(), augen: this.wuerfelBild.augen[0] } : this.wuerfelBild.augen;
+      a.wuerfelDreh = this.wuerfelBild.dreh;
+    }
     return a;
   }
 

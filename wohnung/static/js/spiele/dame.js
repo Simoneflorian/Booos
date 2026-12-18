@@ -16,8 +16,8 @@ export const info = {
   regeln: [
     'Gespielt wird auf den dunklen Feldern. Hell beginnt. Einfache Steine ziehen ein Feld schräg vorwärts.',
     'Schlagzwang: Kann man schlagen, muss man. Gibt es mehrere Möglichkeiten, darfst du frei wählen – eine begonnene Schlagserie wird aber zu Ende gezogen.',
-    'Wer mit einem Stein auf der gegnerischen Grundreihe ankommt, bekommt eine Dame. Damen ziehen und schlagen beliebig weit schräg („fliegende Dame“).',
-    'Wer keinen Zug mehr hat oder keine Steine mehr, verliert. Remis: dreifache Stellungswiederholung oder 50 Halbzüge, in denen nur Damen gezogen und nichts geschlagen wurde.',
+    'Endet der Zug eines einfachen Steins auf der gegnerischen Grundreihe, wird er zur Dame. Damen ziehen und schlagen beliebig weit schräg („fliegende Dame“).',
+    'Wer keinen Zug mehr hat oder keine Steine mehr, verliert. Hausregel für das Remis: dreifache Stellungswiederholung oder 50 Halbzüge, in denen nur Damen gezogen und nichts geschlagen wurde.',
     'Ob einfache Steine rückwärts schlagen dürfen, regeln Spielesammlungen unterschiedlich – deshalb ist es oben einstellbar.',
   ],
 };

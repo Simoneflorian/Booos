@@ -423,10 +423,12 @@ export function hilfe({ modusText }) {
     ),
     el('h3', { text: 'Kassetten und Schächte' }),
     el('p', { text: 'Jeder Gegenstand hat einen Kassettenschacht. Eine Kassette ist eine KI-Anwendung: einer deiner lokalen Skills oder eine eingebaute Bauanleitung. Ein offener Schacht ist trotzdem nutzbar – dann antwortet der Gegenstand in seiner Grundrolle. Mit „Leerkassette bespielen“ baust du eigene Anwendungen.' }),
+    el('h3', { text: 'Brettspiele' }),
+    el('p', { text: 'Am Spieltisch liegen Schach, Mensch ärgere dich nicht, Dame, Mühle, Vier gewinnt und Backgammon – gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Öffnen mit B oder über das Panel des Spieltischs. Die laufende Partie liegt auch im Raum auf der Tischplatte und bleibt in diesem Browser gespeichert.' }),
     el('h3', { text: 'Verbindung' }),
     el('p', { text: modusText }),
     el('h3', { text: 'Was wo gespeichert wird' }),
-    el('p', { text: 'Deine Gespräche, eigene Kassetten und die Schacht-Belegung liegen nur im Speicher dieses Browsers. Die Brücke läuft nur auf deinem Rechner (127.0.0.1) und gibt deine Nachrichten an dein lokal installiertes Claude Code weiter. Skill-Inhalte werden erst beim Senden lokal gelesen und nie in diese Seite eingebettet.' }),
+    el('p', { text: 'Deine Gespräche, eigene Kassetten, die Schacht-Belegung und die Brettspiel-Partien liegen nur im Speicher dieses Browsers. Die Brücke läuft nur auf deinem Rechner (127.0.0.1) und gibt deine Nachrichten an dein lokal installiertes Claude Code weiter. Skill-Inhalte werden erst beim Senden lokal gelesen und nie in diese Seite eingebettet.' }),
     el('p', { class: 'hinweis', text: 'Alle Klänge, Muster und Modelle sind aus Code erzeugt. Schriften: Shrikhand, Bangers, Comic Neue (SIL Open Font License). 3D: three.js (MIT).' }),
   );
 }

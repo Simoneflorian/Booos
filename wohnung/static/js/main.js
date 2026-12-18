@@ -8,6 +8,7 @@ import { bruecke } from './bruecke.js';
 import { demoAntwort } from './demo.js';
 import { Speicher } from './speicher.js';
 import { Panel } from './panel.js';
+import { Brettspiele } from './brettspiele.js';
 import { $, el, Titel, Hud, Overlay, kassettenKiste, leerkassette, turmUebersicht, grundriss, hilfe, plattenkiste } from './ui.js';
 import { steckeKassette, leuchte } from './objekte.js';
 import { RAEUME } from './wohnung.js';
@@ -176,6 +177,8 @@ async function start() {
       musik: (an) => (an === undefined ? musikAn : setzeMusik(an)),
       musikWeiter: () => musikWeiter(),
       plattenkiste: () => zeigePlattenkiste(),
+      brettspiele: () => brettspiele.oeffnen(),
+      partieLaeuft: () => brettspiele.partieLaeuft,
       geschlossen: (id) => {
         if (id) zustand(id).aktiv = false;
         if (aktivesObjekt === id) aktivesObjekt = null;
@@ -202,6 +205,17 @@ async function start() {
     },
   });
   panel.status = status;
+
+  // ---------------------------------------------------------------- Brettspiele am Spieltisch
+  let sperreVorher = false;
+  const brettspiele = new Brettspiele({
+    klang, hud, overlay,
+    tisch: welt.objekte.get('spieltisch'),
+    tischWuerfeln: () => welt.objekte.get('spieltisch')?.wuerfeln?.(uhrZeit),
+    // Solange die Spielebene offen ist, bleibt man am Tisch sitzen (kein WASD, kein Umschauen)
+    beimOeffnen: () => { sperreVorher = steuerung.gesperrt; steuerung.gesperrt = true; hud.schwebe(null); },
+    beimSchliessen: () => { steuerung.gesperrt = sperreVorher; },
+  });
 
   function panelVersatz() {
     if (!panel.offen) { steuerung.bildVersatz(0, 0); return; }
@@ -430,12 +444,24 @@ async function start() {
     const tippt = ziel && (ziel.tagName === 'INPUT' || ziel.tagName === 'TEXTAREA' || ziel.isContentEditable);
     if (e.key === 'Escape') {
       if (overlay.offen) overlay.schliessen();
+      else if (brettspiele.offen) brettspiele.escape();
       else if (panel.offen && !tippt) panel.schliessen();
       else if (steuerung.liegt) steuerung.aufstehen();
       return;
     }
-    if (tippt || e.ctrlKey || e.metaKey || e.altKey || steuerung.gesperrt) return;
-    if (e.code === 'KeyM') { overlay.offen ? overlay.schliessen() : zeigeGrundriss(); }
+    if (tippt || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (brettspiele.offen) {
+      // Am Spieltisch gelten nur Spieltasten, Musik (N, P) und B zum Schließen
+      if (overlay.offen) return;
+      if (brettspiele.taste(e)) e.preventDefault();
+      else if (e.code === 'KeyB') brettspiele.schliessen();
+      else if (e.code === 'KeyN') musikWeiter();
+      else if (e.code === 'KeyP') zeigePlattenkiste();
+      return;
+    }
+    if (steuerung.gesperrt) return;
+    if (e.code === 'KeyB') { if (!overlay.offen) brettspiele.oeffnen(); }
+    else if (e.code === 'KeyM') { overlay.offen ? overlay.schliessen() : zeigeGrundriss(); }
     else if (e.code === 'KeyK') { overlay.offen ? overlay.schliessen() : zeigeTurm(); }
     else if (e.code === 'KeyH' || e.key === '?') { overlay.offen ? overlay.schliessen() : zeigeHilfe(); }
     else if (e.code === 'KeyN') musikWeiter();
@@ -485,7 +511,7 @@ async function start() {
     }
   });
 
-  window.orangerie = { welt, steuerung, panel, speicher, klang, musik, geheZuObjekt, einlegen, THREE };
+  window.orangerie = { welt, steuerung, panel, speicher, klang, musik, brettspiele, geheZuObjekt, einlegen, THREE };
 
   // ---------------------------------------------------------------- Eintreten
   await klaengeFertig;

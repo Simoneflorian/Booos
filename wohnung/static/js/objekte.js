@@ -132,7 +132,16 @@ function bonTextur() {
 function spielbrettTextur() {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
-  const ctx = c.getContext('2d');
+  maleAbenteuerkarte(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Die Abenteuerkarte, die ohne laufendes Brettspiel auf dem Tisch liegt. */
+function maleAbenteuerkarte(ctx) {
+  ctx.setLineDash([]);
   ctx.fillStyle = P.pfirsich; ctx.fillRect(0, 0, 512, 512);
   const r = zufall(11);
   for (let i = 0; i < 40; i++) {
@@ -165,10 +174,6 @@ function spielbrettTextur() {
   ctx.fillStyle = P.rost; ctx.beginPath(); ctx.moveTo(90, 330); ctx.lineTo(102, 370); ctx.lineTo(90, 410); ctx.lineTo(78, 370); ctx.fill();
   ctx.beginPath(); ctx.moveTo(50, 370); ctx.lineTo(90, 358); ctx.lineTo(130, 370); ctx.lineTo(90, 382); ctx.fill();
   ctx.lineWidth = 12; ctx.strokeStyle = P.rost; ctx.strokeRect(6, 6, 500, 500);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
 }
 
 function kartenRueckseite() {
@@ -378,11 +383,14 @@ function spieltisch(eltern, nav) {
   tulpenstuhl(g, [0, 0, -0.98], 0, { schale: P.mandarine, polster: P.koralle });
   tulpenstuhl(g, [0.98, 0, 0], -PI / 2, { schale: P.mandarine, polster: P.safran });
   tulpenstuhl(g, [-0.98, 0, 0], PI / 2, { schale: P.mandarine, polster: P.koralle });
-  teil(g, G.kiste(0.74, 0.018, 0.74, 0.004), toon('#FFFFFF', { map: spielbrettTextur() }), [0, 0.765, 0]);
-  // Spielfiguren
+  const brettTextur = spielbrettTextur();
+  teil(g, G.kiste(0.74, 0.018, 0.74, 0.004), toon('#FFFFFF', { map: brettTextur }), [0, 0.765, 0]);
+  // Spielfiguren (eigenständig, damit sie während einer Brettspiel-Partie verschwinden können)
   const figurFarben = [P.safran, P.rost, P.koralle, P.creme];
+  const deko = [];
   [[-0.2, -0.15], [0.12, 0.05], [0.25, -0.22], [-0.05, 0.2]].forEach(([x, zz], i) => {
-    const f = gruppe(g, [x, 0.774, zz]);
+    const f = beweglich(gruppe(g, [x, 0.774, zz]));
+    deko.push(f);
     teil(f, G.zyl(0.018, 0.022, 0.012, 16), toon(figurFarben[i]), [0, 0.006, 0]);
     teil(f, G.kegel(0.016, 0.05, 16), toon(figurFarben[i]), [0, 0.036, 0]);
     teil(f, G.kugel(0.014, 12, 10), toon(figurFarben[i]), [0, 0.066, 0]);
@@ -409,6 +417,22 @@ function spieltisch(eltern, nav) {
   let wurf = null;
   return {
     gruppe: g, schacht: s, anker: { x: 1.6, z: 0.28 }, blick: new THREE.Vector3(1.6, 0.78, -1.2),
+    /**
+     * Malt ein Brettspiel auf die Tischplatte: malen(ctx, breite, hoehe) zeichnet das Brett,
+     * null legt wieder die Abenteuerkarte mit den Figuren hin. Oben im Bild = gegenüberliegende Tischseite.
+     */
+    spielbrett(malen) {
+      const ctx = brettTextur.image.getContext('2d');
+      ctx.save();
+      if (malen) {
+        ctx.fillStyle = P.papier;
+        ctx.fillRect(0, 0, 512, 512);
+        malen(ctx, 512, 512);
+      } else maleAbenteuerkarte(ctx);
+      ctx.restore();
+      for (const f of deko) f.visible = !malen;
+      brettTextur.needsUpdate = true;
+    },
     update(t, dt) {
       if (!wurf) return;
       const p = Math.min(1, (t - wurf.start) / 0.9);
